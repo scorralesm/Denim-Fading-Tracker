@@ -18,7 +18,7 @@ import { useGarments } from "@/hooks/use-garments";
 import { useWearEvents } from "@/hooks/use-wear-events";
 import { useCareEvents } from "@/hooks/use-care-events";
 import { WearEventForm, ACTIVIDADES_BASE } from "@/components/garments/wear-event-form";
-import { CareEventForm, CARE_METODOS } from "@/components/garments/care-event-form";
+import { CareEventForm, CARE_METODOS, type CareMethod } from "@/components/garments/care-event-form";
 import { TelemetryCharts } from "@/components/report/telemetry-charts";
 import { FadeEvolutionGallery } from "@/components/report/fade-evolution-gallery";
 import {
@@ -51,6 +51,7 @@ function ReportContent() {
   const [activeTab, setActiveTab] = useState<
     "graficos" | "timelines" | "usos" | "cuidados"
   >("graficos");
+  const [careInitialMethod, setCareInitialMethod] = useState<CareMethod>("soaking");
 
   useEffect(() => {
     if (garmentParam && garments.some((g) => g.id === garmentParam)) {
@@ -72,7 +73,10 @@ function ReportContent() {
   const waterWashes = careEvents.filter((c) =>
     ["lavadora", "tina", "soaking"].includes(c.metodo)
   ).length;
-  const dryCares = careEvents.length - waterWashes;
+  const repairsAndMods = careEvents.filter((c) =>
+    ["reparacion", "modificacion"].includes(c.metodo)
+  ).length;
+  const dryCares = careEvents.length - waterWashes - repairsAndMods;
 
   const daysSinceStart = currentGarment
     ? Math.max(
@@ -229,7 +233,7 @@ function ReportContent() {
           </div>
           <p className="font-serif text-3xl font-bold mt-2">{waterWashes}</p>
           <p className="text-xs text-muted-foreground mt-1">
-            + {dryCares} mantenimientos en seco
+            + {dryCares} en seco · {repairsAndMods} reparaciones/mods
           </p>
         </div>
 
@@ -282,14 +286,31 @@ function ReportContent() {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab("cuidados")}
+          onClick={() => {
+            setCareInitialMethod("soaking");
+            setActiveTab("cuidados");
+          }}
           className={
-            activeTab === "cuidados"
+            activeTab === "cuidados" && careInitialMethod !== "reparacion" && careInitialMethod !== "modificacion"
               ? "btn-primary !py-2 !px-4"
               : "btn-outline !py-2 !px-4"
           }
         >
           + Registrar Lavado / Cuidado
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setCareInitialMethod("reparacion");
+            setActiveTab("cuidados");
+          }}
+          className={
+            activeTab === "cuidados" && (careInitialMethod === "reparacion" || careInitialMethod === "modificacion")
+              ? "btn-copper !py-2 !px-4"
+              : "btn-outline !py-2 !px-4"
+          }
+        >
+          🪡 + Reparación / Modificación
         </button>
       </div>
 
@@ -308,6 +329,7 @@ function ReportContent() {
           <CareEventForm
             garmentId={selectedGarmentId}
             accumulatedDays={daysSinceStart}
+            initialMethod={careInitialMethod}
             onSave={() => setActiveTab("graficos")}
             onCancel={() => setActiveTab("graficos")}
           />
@@ -518,24 +540,39 @@ function ReportContent() {
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h2 className="font-serif text-xl font-bold">
-                  Historial de Lavados &amp; Cuidado ({careEvents.length})
+                  Historial de Lavados, Reparaciones &amp; Mods ({careEvents.length})
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Timeline independiente de remojos, lavados y cepillados
+                  Timeline independiente de remojos, lavados, zurcidos y sastrería
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab("cuidados")}
-                className="text-xs font-semibold text-primary hover:underline"
-              >
-                + Añadir
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCareInitialMethod("soaking");
+                    setActiveTab("cuidados");
+                  }}
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  + Lavado
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCareInitialMethod("reparacion");
+                    setActiveTab("cuidados");
+                  }}
+                  className="text-xs font-semibold text-copper hover:underline"
+                >
+                  + Reparación / Mod
+                </button>
+              </div>
             </div>
 
             {careEvents.length === 0 ? (
               <p className="text-sm text-muted-foreground py-8 text-center">
-                Puro raw intacto: cero lavados registrados todavía.
+                Puro raw intacto: cero lavados o reparaciones registrados todavía.
               </p>
             ) : (
               <div className="space-y-3">
@@ -543,6 +580,8 @@ function ReportContent() {
                   const methodLabel =
                     CARE_METODOS.find((m) => m.value === ev.metodo)?.label ??
                     ev.metodo;
+                  const isIntervencion =
+                    ev.metodo === "reparacion" || ev.metodo === "modificacion";
                   const evPhotos = Array.isArray(ev.fotos) ? ev.fotos : [];
                   return (
                     <div
@@ -554,9 +593,30 @@ function ReportContent() {
                           <span className="text-sm font-semibold">
                             {formatDate(ev.fecha)}
                           </span>
-                          <span className="rounded-full bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-xs font-semibold text-sky-800">
+                          <span
+                            className={
+                              isIntervencion
+                                ? "rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-xs font-semibold text-amber-800"
+                                : "rounded-full bg-sky-500/15 border border-sky-500/30 px-2.5 py-0.5 text-xs font-semibold text-sky-800"
+                            }
+                          >
                             {methodLabel}
                           </span>
+                          {ev.tipo_intervencion && (
+                            <span className="text-xs font-medium text-foreground">
+                              · {ev.tipo_intervencion}
+                            </span>
+                          )}
+                          {ev.taller && (
+                            <span className="text-xs text-muted-foreground">
+                              · Taller: {ev.taller}
+                            </span>
+                          )}
+                          {ev.costo != null && (
+                            <span className="text-xs font-mono text-emerald-700 font-semibold">
+                              · ${ev.costo}
+                            </span>
+                          )}
                           {ev.aditivo && (
                             <span className="text-xs text-muted-foreground">
                               · {ev.aditivo}

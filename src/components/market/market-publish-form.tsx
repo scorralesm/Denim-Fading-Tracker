@@ -35,7 +35,7 @@ export function MarketPublishForm({
   onCancel,
 }: MarketPublishFormProps) {
   const { user } = useAuth();
-  const { brands } = useGarments();
+  const { brands, models, createBrand, addCustomModel } = useGarments();
   const { createListing } = useMarketListings();
 
   const [tipo, setTipo] = useState<MarketTipo>("pantalon");
@@ -69,6 +69,16 @@ export function MarketPublishForm({
 
     setSubmitting(true);
     try {
+      if (showCustomBrand && marcaOtra.trim()) {
+        await createBrand({
+          nombre: marcaOtra.trim(),
+          categoria: tipo === "pantalon" ? "denim" : tipo === "jacket" ? "jacket" : tipo === "denim_shirt" ? "denim_shirt" : "otro",
+          pais_origen: "Personalizada",
+        });
+      }
+      if (modelo.trim()) {
+        addCustomModel(modelo.trim());
+      }
       const { error: err } = await createListing({
         seller_user_id: user?.id ?? "dev-user-001",
         garment_id: garmentId || null,
@@ -160,11 +170,17 @@ export function MarketPublishForm({
           <label className="block text-sm font-medium">Modelo y gramaje</label>
           <input
             required
+            list="market-models-datalist"
             value={modelo}
             onChange={(e) => setModelo(e.target.value)}
-            placeholder="Ej. Momotaro 0405-SP 15.7oz High Tapered"
+            placeholder="Ej. Momotaro 0405-SP 15.7oz, SCM…"
             className="input-field"
           />
+          <datalist id="market-models-datalist">
+            {models.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
         </div>
         <div className="space-y-1.5">
           <label className="block text-sm font-medium">Talla real</label>

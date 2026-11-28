@@ -14,7 +14,7 @@
 | Prototipo anterior | `prototipo1/` queda **congelado como referencia** (offline, IndexedDB, sin backend). No se toca más. |
 | Nuevo proyecto | `prototipo2/` — app **online** con Supabase + Auth, despliegue tipo Vercel, mobile con Capacitor. |
 | Autenticación y seguridad | Top / más cautelosa posible: MFA, RLS estricto por `user_id`, firmas de URL temporales para fotos, cookies Secure/HttpOnly/SameSite, CSP sin `unsafe-inline`, rate limiting, auditoría. |
-| Modelo de prendas | Pantalón, Jacket (denim/cuero/canvas/otro), Denim Shirt, Otro (soporta mezclilla y otros tipos de telas). Cada uno con combobox de marcas cotizadas (`garment_brands`) + opción "Otra". |
+| Modelo de prendas | Pantalón, Jacket (denim/cuero/canvas/otro), Denim Shirt, Otro (soporta mezclilla y otros tipos de telas). Catálogo extensible de marcas (`garment_brands`, terminando con sastre **`Ronaldgr`**) y modelos (`garment_models`, terminando con **`SCM`**): cualquier marca o modelo nuevo ingresado por el usuario se guarda permanentemente al final de la lista. |
 | Market / Comunidad | `market_listings`, `market_interactions`, `user_follows` para piezas de mezclilla y otros tipos de telas. RLS estricto. Fotos privadas. |
 | Boots / patina tracking | **Opción B elegida**: app/módulo aparte para monetizar separado. No se integra en esta app (evita recarga y dos nichos distintos). |
 | Monetización | Google Play Store (Android) + Mac App Store (iOS). Instalable gratuito visible en tienda; redirige al registro en línea. Compra Pro/Lifetime vía Play Billing / StoreKit, sincronizada a Supabase. |
@@ -44,8 +44,8 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 | F1 | Estructura de carpetas y archivos base (Next.js 16 + Supabase + Capacitor) | ✅ Hecho | `prototipo2/` completo |
 | F2 | Migración SQL `001_initial.sql` con RLS en Supabase | ✅ Hecho | `supabase/migrations/001_initial.sql` |
 | F3 | Pantalla de login / registro con Supabase Auth | ✅ Hecho (modo dev) | `src/app/login/page.tsx`, `src/app/register/page.tsx` |
-| F4 | Ficha de prenda (alta, edición, listado) con combobox de marcas | ✅ Hecho (modo dev) | `src/components/garments/` |
-| F5 | Registro de uso (posturas), cuidado/lavado, reportería (gráficos con ejes X/Y explícitos, evolución fotográfica sin EXIF, comparativa, galería, lapsos, exportación PDF/HTML y Guía de Uso) | ✅ Hecho (modo dev + `index.html`) | `src/app/report/page.tsx`, `src/app/guide/page.tsx`, `src/components/report/`, `src/lib/telemetry.ts`, `src/lib/photos.ts`, `index.html` |
+| F4 | Ficha de prenda (alta, edición, listado) con catálogo extensible de marcas (`Ronaldgr` al final) y modelos (`SCM` al final) | ✅ Hecho (modo dev + `index.html`) | `src/components/garments/`, `index.html` |
+| F5 | Registro de uso (posturas), cuidado/lavado, **reparaciones (zurcido/darning, sashiko) y modificaciones de sastrería (tapering, chainstitch, taller, costo)**, reportería (gráficos con ejes X/Y explícitos, evolución fotográfica sin EXIF, comparativa, galería, lapsos, exportación PDF/HTML y Guía de Uso) | ✅ Hecho (modo dev + `index.html`) | `src/app/report/page.tsx`, `src/app/guide/page.tsx`, `src/components/garments/care-event-form.tsx`, `src/components/report/`, `src/lib/telemetry.ts`, `src/lib/photos.ts`, `index.html` |
 | F6 | Market / Comunidad de prendas (filtros, favoritos, Q&A y detalle `/market/[id]`) | ✅ Hecho (modo dev + `index.html`) | `src/components/market/`, `src/app/market/[id]/page.tsx`, `index.html` |
 | F7 | Capacitor: Android + iOS, Play Billing / StoreKit | ⏳ Pendiente | `android/`, `ios/` |
 | F8 | Política de privacidad + Data Safety para Google Play | ✅ Hecho | `docs/POLITICA_PRIVACIDAD.md`, `docs/DATA_SAFETY.md` |
@@ -75,7 +75,7 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 ## 5. Cómo retomar este trabajo (cualquier modelo de IA)
 
 1. Leer este archivo `PLAN_DE_ACCION.md`.
-2. Leer `Bitácora Debugging.md` (entradas 13–19) para errores resueltos, reglas y arquitectura actual.
+2. Leer `Bitácora Debugging.md` (entradas 13–21) para errores resueltos, reglas y arquitectura actual.
 3. Revisar `docs/analisis del mercado y competencia.html` (TAM/SAM/SOM, benchmark vs. DENIMHEAD y roadmap competitivo).
 4. Revisar `docs/PUBLICACION_PRODUCCION.md`, `docs/CHECKLIST_PLAY_STORE_SA.md`, `docs/POLITICA_PRIVACIDAD.md` y `docs/DATA_SAFETY.md`.
 5. Revisar `supabase/migrations/001_initial.sql` (esquema + RLS) e `index.html` (versión autónoma directa en raíz).

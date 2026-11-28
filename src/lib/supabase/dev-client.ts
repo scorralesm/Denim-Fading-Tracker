@@ -32,6 +32,29 @@ const DEFAULT_BRANDS = [
   { id: "br-ih-s", nombre: "Iron Heart", pais_origen: "Japón", categoria: "denim_shirt", activa: true, created_at: "2026-01-01T00:00:00Z" },
   { id: "br-freenote", nombre: "Freenote Cloth", pais_origen: "EE.UU.", categoria: "denim_shirt", activa: true, created_at: "2026-01-01T00:00:00Z" },
   { id: "br-orslow", nombre: "orSlow", pais_origen: "Japón", categoria: "otro", activa: true, created_at: "2026-01-01T00:00:00Z" },
+  { id: "br-ronaldgr", nombre: "Ronaldgr", pais_origen: "Sastre / Bespoke", categoria: "denim", activa: true, created_at: "2026-01-02T00:00:00Z" },
+];
+
+export const DEFAULT_MODELS = [
+  "IH-634S 21oz Straight",
+  "IH-666S 21oz Slim",
+  "IH-777S 21oz Slim Tapered",
+  "IH-888S 21oz High Rise",
+  "XX-013 Slim Tapered",
+  "XX-019 Relaxed Tapered",
+  "Weird Guy",
+  "Super Guy",
+  "True Guy",
+  "S710XX 19oz",
+  "0105SP 15.7oz",
+  "622ZR 20oz Secret Denim",
+  "SD-101 15oz",
+  "1947 501XX",
+  "1955 501XX",
+  "New Standard",
+  "50's Jacket Type II 13.5oz",
+  "Supply Jacket 15oz",
+  "SCM",
 ];
 
 const DEMO_GARMENTS = [
@@ -233,6 +256,31 @@ function ensureSeeded() {
     const parsedBrands = brandsRaw ? JSON.parse(brandsRaw) : [];
     if (!Array.isArray(parsedBrands) || parsedBrands.length === 0) {
       localStorage.setItem(tableKey("garment_brands"), JSON.stringify(DEFAULT_BRANDS));
+    } else {
+      // Ensure Ronaldgr and any missing default brands exist at the end
+      const existingNames = new Set(
+        parsedBrands.map((b: any) => String(b?.nombre || "").toLowerCase())
+      );
+      const missing = DEFAULT_BRANDS.filter(
+        (b) => !existingNames.has(b.nombre.toLowerCase())
+      );
+      if (missing.length > 0) {
+        localStorage.setItem(
+          tableKey("garment_brands"),
+          JSON.stringify([...parsedBrands, ...missing])
+        );
+      }
+    }
+
+    const modelsRaw = localStorage.getItem(tableKey("garment_models"));
+    const parsedModels = modelsRaw ? JSON.parse(modelsRaw) : [];
+    if (!Array.isArray(parsedModels) || parsedModels.length === 0) {
+      localStorage.setItem(tableKey("garment_models"), JSON.stringify(DEFAULT_MODELS));
+    } else if (!parsedModels.some((m: string) => String(m).toLowerCase() === "scm")) {
+      localStorage.setItem(
+        tableKey("garment_models"),
+        JSON.stringify([...parsedModels, "SCM"])
+      );
     }
 
     if (!localStorage.getItem(SEED_FLAG_KEY)) {
@@ -331,7 +379,11 @@ function createMockQuery<T extends Record<string, any>>(table: string) {
         ...item,
         id: item.id || genId(),
       }));
-      writeTable(table, [...created, ...current]);
+      const nextRows =
+        table === "garment_brands"
+          ? [...current, ...created]
+          : [...created, ...current];
+      writeTable(table, nextRows);
       executed = { data: created, error: null };
       return executed;
     }

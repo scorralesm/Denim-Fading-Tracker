@@ -23,11 +23,11 @@ const GUIDE_SECTIONS = [
   },
   {
     icon: Shirt,
-    title: "2. Gestión de Prendas, Telas y Rotación",
+    title: "2. Gestión de Prendas, Telas, Marcas y Modelos (Ronaldgr / SCM)",
     points: [
       "Soporta jeans, chaquetas (denim, cuero, canvas, otro), camisas de mezclilla y cualquier otro tipo de prenda o tejido (twill, ripstop, sarga).",
+      "El catálogo incluye casas clásicas y sastrería a medida al final de la lista (Ronaldgr con modelo SCM). Además, cualquier nueva marca o modelo que escribas se guarda permanentemente en tu lista para futuras prendas.",
       "Activa: la prenda actualmente en rotación principal. En pausa: prendas descansando temporalmente. Archivada: piezas jubiladas que conservan todo su historial y galería.",
-      "Usa el lápiz (Editar) en cualquier tarjeta para corregir gramaje, tallas o foto inicial sin perder posturas ni lavados.",
     ],
   },
   {
@@ -49,10 +49,10 @@ const GUIDE_SECTIONS = [
   },
   {
     icon: Droplets,
-    title: "5. Timelines Separados de Lavados y Cuidados",
+    title: "5. Timelines Separados: Lavados, Reparaciones y Modificaciones",
     points: [
-      "A diferencia de un historial mezclado, tus remojos (soaking), lavados en tina, lavadora delicada, trapo húmedo/seco y cepillado tienen su propio timeline independiente para que nunca queden enterrados entre cientos de posturas.",
-      "Incluye registro de aditivos/jabones especiales, centrifugado, fijador con vinagre y observaciones de encogimiento o contraste.",
+      "A diferencia de un historial mezclado, tus remojos (soaking), lavados en tina, lavadora delicada, cepillado, reparaciones (zurcido/darning, entrepierna, sashiko, herrajes) y modificaciones de sastrería (ruedo chainstitch, tapering, cintura) tienen su propio timeline independiente.",
+      "Para cada reparación o modificación puedes registrar el tipo de intervención, el sastre o taller (ej. Ronaldgr, Self Edge), el costo, notas técnicas y fotos del antes/después sin metadatos GPS.",
     ],
   },
   {

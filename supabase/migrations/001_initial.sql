@@ -114,15 +114,18 @@ create policy "Users can manage wear events of own garments"
     )
   );
 
--- Eventos de cuidado/lavado
+-- Eventos de cuidado, lavado, reparaciones y modificaciones
 create table public.care_events (
   id uuid default uuid_generate_v4() primary key,
   garment_id uuid references public.garments(id) on delete cascade not null,
   fecha date not null,
-  metodo text check (metodo in ('lavadora', 'tina', 'soaking', 'trapo_humedo', 'trapo_seco', 'cepillado')) not null,
+  metodo text check (metodo in ('lavadora', 'tina', 'soaking', 'trapo_humedo', 'trapo_seco', 'cepillado', 'reparacion', 'modificacion')) not null,
   centrifugado boolean default true,
   vinagre boolean default false,
   aditivo text,
+  tipo_intervencion text,
+  taller text,
+  costo numeric,
   observaciones text,
   dias_acumulados integer default 0,
   fotos jsonb default '[]'::jsonb,

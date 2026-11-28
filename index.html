@@ -763,7 +763,49 @@
       { id: "br-sch", nombre: "Schott NYC", pais_origen: "EE.UU.", categoria: "jacket" },
       { id: "br-ues", nombre: "UES", pais_origen: "Japón", categoria: "denim_shirt" },
       { id: "br-freenote", nombre: "Freenote Cloth", pais_origen: "EE.UU.", categoria: "denim_shirt" },
-      { id: "br-orslow", nombre: "orSlow", pais_origen: "Japón", categoria: "otro" }
+      { id: "br-orslow", nombre: "orSlow", pais_origen: "Japón", categoria: "otro" },
+      { id: "br-ronaldgr", nombre: "Ronaldgr", pais_origen: "Sastre / Bespoke", categoria: "denim" }
+    ];
+
+    const DEFAULT_MODELS = [
+      "IH-634S 21oz Straight",
+      "IH-888S 21oz High Rise",
+      "0405-SP 15.7oz High Tapered",
+      "S710XX 19oz Kiwami",
+      "XX-019 18oz Double Indigo",
+      "622ZR 20oz Secret Denim",
+      "1947 501XX",
+      "1955 501XX",
+      "50's Jacket Type II 13.5oz",
+      "Type III Modified Jacket",
+      "Supply Jacket 15oz",
+      "Weird Guy",
+      "Super Guy",
+      "Petit New Standard",
+      "Lean Dean Dry 16 Dips",
+      "SCM"
+    ];
+
+    const REPAIR_INTERVENTIONS = [
+      "Zurcido de entrepierna (Crotch blowout / Darning)",
+      "Parche o zurcido de rodilla",
+      "Ruedo / Basta deshilachada (Chainstitch hem repair)",
+      "Forro de bolsillo roto (Pocket bag repair)",
+      "Botón / Remache de cobre / Herraje",
+      "Refuerzo Sashiko / Boro artesanal",
+      "Costura abierta / Presilla (Bartack)",
+      "Otra reparación"
+    ];
+
+    const MOD_INTERVENTIONS = [
+      "Ruedo / Hemming (Chainstitch / Union Special)",
+      "Tapering de pierna (Ajuste de corte / bota)",
+      "Ajuste de cintura o tiro",
+      "Cambio de botones / Herrajes custom",
+      "Refuerzo preventivo de entrepierna (Gusset / Forro)",
+      "Bolsillos / Detalles de sastrería bespoke",
+      "Teñido / Overdye / Encerado artesanal",
+      "Otra modificación"
     ];
 
     const ACTIVIDADES = [
@@ -786,7 +828,9 @@
       { value: "lavadora", label: "Lavadora delicado", desc: "Ciclo suave sin secadora" },
       { value: "cepillado", label: "Cepillado en seco", desc: "Crin de caballo contra polvo" },
       { value: "trapo_humedo", label: "Trapo húmedo", desc: "Limpieza puntual localizada" },
-      { value: "trapo_seco", label: "Trapo seco", desc: "Mantenimiento superficial" }
+      { value: "trapo_seco", label: "Trapo seco", desc: "Mantenimiento superficial" },
+      { value: "reparacion", label: "🪡 Reparación / Zurcido", desc: "Darning, entrepierna, sashiko, herrajes" },
+      { value: "modificacion", label: "✂️ Modificación / Sastrería", desc: "Tapering, ruedo/basta, cintura, custom" }
     ];
 
     const DEMO_GARMENTS = [
@@ -963,7 +1007,65 @@
       } catch {}
     }
 
+    function getBrandsList() {
+      const saved = readTable("garment_brands");
+      if (!saved.length) return BRANDS.slice();
+      return saved;
+    }
+
+    function addPersistentBrand(nombre, categoria, pais) {
+      const clean = String(nombre || "").trim();
+      if (!clean) return;
+      const current = getBrandsList();
+      if (current.some((b) => String(b.nombre || "").toLowerCase() === clean.toLowerCase())) return;
+      const created = {
+        id: genId(),
+        nombre: clean,
+        pais_origen: pais || "Personalizada",
+        categoria: categoria || "denim",
+        activa: true,
+        created_at: new Date().toISOString()
+      };
+      writeTable("garment_brands", [...current, created]);
+    }
+
+    function getModelsList() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + "garment_models");
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_MODELS.slice();
+      } catch {
+        return DEFAULT_MODELS.slice();
+      }
+    }
+
+    function addPersistentModel(modelName) {
+      const clean = String(modelName || "").trim();
+      if (!clean) return;
+      const current = getModelsList();
+      if (current.some((m) => String(m).toLowerCase() === clean.toLowerCase())) return;
+      try {
+        localStorage.setItem(STORAGE_PREFIX + "garment_models", JSON.stringify([...current, clean]));
+      } catch {}
+    }
+
     function initData() {
+      const currentBrands = readTable("garment_brands");
+      if (currentBrands.length === 0) {
+        writeTable("garment_brands", BRANDS);
+      } else {
+        const names = new Set(currentBrands.map((b) => String(b.nombre || "").toLowerCase()));
+        const missing = BRANDS.filter((b) => !names.has(b.nombre.toLowerCase()));
+        if (missing.length) writeTable("garment_brands", [...currentBrands, ...missing]);
+      }
+
+      const currentModels = getModelsList();
+      if (!localStorage.getItem(STORAGE_PREFIX + "garment_models")) {
+        localStorage.setItem(STORAGE_PREFIX + "garment_models", JSON.stringify(DEFAULT_MODELS));
+      } else if (!currentModels.some((m) => String(m).toLowerCase() === "scm")) {
+        localStorage.setItem(STORAGE_PREFIX + "garment_models", JSON.stringify([...currentModels, "SCM"]));
+      }
+
       if (!localStorage.getItem(SEED_KEY)) {
         if (readTable("garments").length === 0) {
           writeTable("garments", DEMO_GARMENTS);
@@ -1309,12 +1411,29 @@
       render();
     }
 
+    function handleGarmentBrandSelect(sel) {
+      const wrap = document.getElementById("customBrandWrap");
+      if (wrap) wrap.style.display = sel.value === "otra" ? "flex" : "none";
+      if (sel.value.toLowerCase() === "ronaldgr") {
+        const modInput = sel.form && sel.form.querySelector('input[name="modelo"]');
+        if (modInput && !modInput.value.trim()) modInput.value = "SCM";
+      }
+    }
+
     function saveGarmentForm(ev) {
       ev.preventDefault();
       const fd = new FormData(ev.target);
       const brandSel = fd.get("marca");
       const customBrand = (fd.get("marca_otra") || "").toString().trim();
       const finalBrand = brandSel === "otra" ? (customBrand || "Marca artesanal") : brandSel;
+      const modelVal = (fd.get("modelo") || "").toString().trim();
+
+      if (brandSel === "otra" && customBrand) {
+        addPersistentBrand(customBrand, state.garmentDraftTipo === "pantalon" ? "denim" : state.garmentDraftTipo, "Personalizada");
+      }
+      if (modelVal) {
+        addPersistentModel(modelVal);
+      }
 
       const list = readTable("garments");
       const payload = {
@@ -1322,7 +1441,7 @@
         subtipo_jacket: fd.get("subtipo_jacket") || null,
         marca: finalBrand,
         marca_otra: brandSel === "otra" ? customBrand : null,
-        modelo: (fd.get("modelo") || "").toString().trim() || null,
+        modelo: modelVal || null,
         color: (fd.get("color") || "").toString().trim() || null,
         fecha_inicio: fd.get("fecha_inicio") || new Date().toISOString().slice(0, 10),
         tipo_mezclilla: state.garmentDraftRaw,
@@ -1425,10 +1544,10 @@
                 <div class="form-row">
                   <div class="field">
                     <label>Marca</label>
-                    <select name="marca" required class="input" onchange="document.getElementById('customBrandWrap').style.display = this.value==='otra' ? 'flex' : 'none'">
+                    <select name="marca" required class="input" onchange="handleGarmentBrandSelect(this)">
                       <option value="">Seleccionar casa / marca…</option>
-                      ${BRANDS.map((b) => `<option value="${esc(b.nombre)}" ${editing && editing.marca === b.nombre ? "selected" : ""}>${esc(b.nombre)} (${esc(b.pais_origen)})</option>`).join("")}
-                      <option value="otra" ${editing && editing.marca_otra ? "selected" : ""}>Otra / Marca artesanal…</option>
+                      ${getBrandsList().map((b) => `<option value="${esc(b.nombre)}" ${editing && editing.marca === b.nombre ? "selected" : ""}>${esc(b.nombre)} (${esc(b.pais_origen || "Catálogo")})</option>`).join("")}
+                      <option value="otra" ${editing && editing.marca_otra && !getBrandsList().some((b) => b.nombre === editing.marca) ? "selected" : ""}>Otra / Agregar nueva marca a la lista…</option>
                     </select>
                   </div>
                   <div class="field">
@@ -1437,15 +1556,21 @@
                   </div>
                 </div>
 
-                <div class="field" id="customBrandWrap" style="display:${editing && editing.marca_otra ? "flex" : "none"};">
-                  <label>Nombre de la marca personalizada</label>
-                  <input type="text" name="marca_otra" class="input" placeholder="Ej. Companion Denim, Tanuki…" value="${esc(editing?.marca_otra || "")}" />
+                <div class="field" id="customBrandWrap" style="display:${editing && editing.marca_otra && !getBrandsList().some((b) => b.nombre === editing.marca) ? "flex" : "none"};">
+                  <label>Nombre de la nueva marca (se agregará al final de la lista)</label>
+                  <input type="text" name="marca_otra" class="input" placeholder="Ej. Ronaldgr, Companion Denim, Tanuki…" value="${esc(editing?.marca_otra || "")}" />
                 </div>
 
                 <div class="form-row">
                   <div class="field">
-                    <label>Modelo / Corte</label>
-                    <input type="text" name="modelo" class="input" placeholder="Ej. IH-634S, XX-019, 1955 501…" value="${esc(editing?.modelo || "")}" />
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <label>Modelo / Corte</label>
+                      <span style="font-size:0.7rem;color:var(--muted-fg);">Elegí o escribí uno nuevo</span>
+                    </div>
+                    <input type="text" name="modelo" list="garmentModelsDatalist" class="input" placeholder="Ej. IH-634S, XX-019, 1955 501, SCM…" value="${esc(editing?.modelo || "")}" />
+                    <datalist id="garmentModelsDatalist">
+                      ${getModelsList().map((m) => `<option value="${esc(m)}"></option>`).join("")}
+                    </datalist>
                   </div>
                   <div class="field">
                     <label>Tinte / Color</label>
@@ -1656,14 +1781,25 @@
     function submitCareEvent(ev, daysSince) {
       ev.preventDefault();
       const fd = new FormData(ev.target);
+      const isIntervencion = state.careMethod === "reparacion" || state.careMethod === "modificacion";
+      const rawInterv = (fd.get("tipo_intervencion") || "").toString().trim();
+      const customInterv = (fd.get("intervencion_custom") || "").toString().trim();
+      const finalInterv = isIntervencion
+        ? ((rawInterv === "Otra reparación" || rawInterv === "Otra modificación") ? (customInterv || rawInterv) : (rawInterv || null))
+        : null;
+      const rawCosto = (fd.get("costo") || "").toString().trim();
+
       const row = {
         id: genId(),
         garment_id: state.selectedGarmentId,
         fecha: fd.get("fecha") || new Date().toISOString().slice(0, 10),
         metodo: state.careMethod,
-        centrifugado: fd.get("centrifugado") === "on",
-        vinagre: fd.get("vinagre") === "on",
-        aditivo: (fd.get("aditivo") || "").toString().trim() || null,
+        centrifugado: !isIntervencion && fd.get("centrifugado") === "on",
+        vinagre: !isIntervencion && fd.get("vinagre") === "on",
+        aditivo: !isIntervencion ? ((fd.get("aditivo") || "").toString().trim() || null) : null,
+        tipo_intervencion: finalInterv,
+        taller: isIntervencion ? ((fd.get("taller") || "").toString().trim() || null) : null,
+        costo: isIntervencion && rawCosto !== "" ? Number(rawCosto) : null,
         observaciones: (fd.get("observaciones") || "").toString().trim() || null,
         dias_acumulados: daysSince,
         fotos: state.careDraftPhotos.slice(),
@@ -1672,7 +1808,7 @@
       writeTable("care_events", [row, ...readTable("care_events")]);
       state.careDraftPhotos = [];
       state.reportTab = "graficos";
-      toast("Cuidado / lavado guardado");
+      toast(isIntervencion ? "Reparación / modificación registrada" : "Cuidado / lavado guardado");
       render();
     }
 
@@ -1872,7 +2008,8 @@
 <style>body{font-family:"Segoe UI",system-ui,sans-serif;background:#faf7f2;color:#0f172a;padding:32px 20px;line-height:1.5;margin:0}.wrap{max-width:960px;margin:0 auto}.head{background:#111d38;color:#fff;padding:26px;border-radius:14px;margin-bottom:20px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}.card{background:#fff;border:1px solid #e4ded4;border-radius:12px;padding:18px;margin-bottom:16px}.kpi b{font-size:1.6rem;display:block;color:#142444}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:8px 10px;border-bottom:1px solid #e4ded4;text-align:left}th{color:#5b6478;font-size:.75rem;text-transform:uppercase}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.ph{border:1px solid #e4ded4;border-radius:10px;overflow:hidden}.ph img{width:100%;height:170px;object-fit:cover;display:block}.ph span{display:block;padding:8px;font-size:.76rem;color:#5b6478}</style>
 </head><body><div class="wrap">
 <div class="head"><div style="font-size:.75rem;text-transform:uppercase;color:#e08a5a;font-weight:700">Denim Fading Tracker · QCI Labs</div><h1 style="margin:6px 0 4px">${esc(title)}</h1><div style="font-size:.86rem;color:#cbd5e1">Inicio: ${esc(current.fecha_inicio)} · Generado: ${today}</div></div>
-<div class="kpis"><div class="card kpi"><b>${wears.length}</b>Posturas</div><div class="card kpi"><b>${totalHrs}h</b>Horas totales</div><div class="card kpi"><b>${cares.length}</b>Cuidados / Lavados</div><div class="card kpi"><b>${daysSince}d</b>Edad en rotación</div></div>
+<div class="kpis"><div class="card kpi"><b>${wears.length}</b>Posturas</div><div class="card kpi"><b>${totalHrs}h</b>Horas totales</div><div class="card kpi"><b>${cares.length}</b>Lavados / Reparaciones</div><div class="card kpi"><b>${daysSince}d</b>Edad en rotación</div></div>
+<div class="card"><h3>Historial de Lavados, Reparaciones y Modificaciones (${cares.length})</h3><table><thead><tr><th>Fecha</th><th>Método</th><th>Detalle / Intervención</th><th>Taller / Aditivo</th><th>Notas</th></tr></thead><tbody>${cares.map((c) => `<tr><td>${esc(c.fecha)}</td><td>${esc(c.metodo)}</td><td>${esc(c.tipo_intervencion || "—")}${c.costo != null ? " ($" + esc(c.costo) + ")" : ""}</td><td>${esc(c.taller || c.aditivo || "—")}</td><td>${esc(c.observaciones || "—")}</td></tr>`).join("") || "<tr><td colspan='5'>Sin registros</td></tr>"}</tbody></table></div>
 <div class="card"><h3>Horas por actividad</h3>${renderActivityChartSvg(tel.activityStats)}</div>
 <div class="card"><h3>Días por almacenamiento</h3>${renderStorageChartSvg(tel.totalsByMode)}</div>
 <div class="card"><h3>Ritmo por trimestre</h3>${renderQuarterlyPaceSvg(tel.quarterlyPace)}</div>
@@ -1922,7 +2059,8 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
       const totalHrs = (totalMin / 60).toFixed(1);
       const avgHrs = wears.length ? (totalMin / 60 / wears.length).toFixed(1) : "0";
       const waterWashes = cares.filter((c) => ["lavadora", "tina", "soaking"].includes(c.metodo)).length;
-      const dryCares = cares.length - waterWashes;
+      const repairsAndMods = cares.filter((c) => ["reparacion", "modificacion"].includes(c.metodo)).length;
+      const dryCares = cares.length - waterWashes - repairsAndMods;
       const daysSince = Math.max(1, Math.floor((Date.now() - new Date(current.fecha_inicio).getTime()) / 86400000));
       const draftTotalMin = state.wearActivities.reduce((s, a) => s + Number(a.h || 0) * 60 + Number(a.m || 0), 0);
 
@@ -1972,7 +2110,7 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
               <div class="card" style="padding:18px;">
                 <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted-fg);">Lavados / Soaks</div>
                 <div style="font-family:var(--font-serif);font-size:2rem;font-weight:700;margin-top:4px;">${waterWashes}</div>
-                <div style="font-size:0.76rem;color:var(--muted-fg);">+ ${dryCares} cuidados en seco</div>
+                <div style="font-size:0.76rem;color:var(--muted-fg);">+ ${dryCares} en seco · ${repairsAndMods} reparaciones/mods</div>
               </div>
               <div class="card" style="padding:18px;">
                 <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted-fg);">Edad en rotación</div>
@@ -1991,8 +2129,11 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
               <button class="btn btn-sm ${state.reportTab === "wear" ? "btn-copper" : "btn-outline"}" onclick="state.reportTab='wear';render()">
                 + Registrar Postura
               </button>
-              <button class="btn btn-sm ${state.reportTab === "care" ? "btn-primary" : "btn-outline"}" onclick="state.reportTab='care';render()">
+              <button class="btn btn-sm ${state.reportTab === "care" && state.careMethod !== "reparacion" && state.careMethod !== "modificacion" ? "btn-primary" : "btn-outline"}" onclick="state.careMethod='soaking';state.reportTab='care';render()">
                 + Registrar Lavado / Cuidado
+              </button>
+              <button class="btn btn-sm ${state.reportTab === "care" && (state.careMethod === "reparacion" || state.careMethod === "modificacion") ? "btn-copper" : "btn-outline"}" onclick="state.careMethod='reparacion';state.reportTab='care';render()">
+                🪡 + Reparación / Modificación
               </button>
             </div>
 
@@ -2199,16 +2340,20 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
 
             ${state.reportTab === "care" ? `
               <form class="card form-card selvedge-edge" onsubmit="submitCareEvent(event, ${daysSince})">
-                <h2 style="font-family:var(--font-serif);font-size:1.35rem;margin-bottom:4px;">Registrar lavado o mantenimiento</h2>
-                <p style="font-size:0.8rem;color:var(--muted-fg);margin-bottom:16px;">Se guarda en una columna independiente para que tus lavados nunca se pierdan.</p>
+                <h2 style="font-family:var(--font-serif);font-size:1.35rem;margin-bottom:4px;">
+                  ${state.careMethod === "reparacion" || state.careMethod === "modificacion"
+                    ? "Registrar reparación o modificación de sastrería"
+                    : "Registrar lavado, cuidado o intervención"}
+                </h2>
+                <p style="font-size:0.8rem;color:var(--muted-fg);margin-bottom:16px;">Se guarda en una columna independiente para que tus lavados, zurcidos y modificaciones nunca se pierdan.</p>
 
                 <div class="field" style="max-width:260px;">
-                  <label>Fecha del cuidado</label>
+                  <label>Fecha del evento</label>
                   <input type="date" name="fecha" required class="input" value="${new Date().toISOString().slice(0, 10)}" />
                 </div>
 
                 <div class="field">
-                  <label>Método utilizado</label>
+                  <label>Tipo de cuidado, reparación o modificación</label>
                   <div class="choice-grid">
                     ${CARE_METODOS.map((m) => `
                       <button type="button" class="choice-btn ${state.careMethod === m.value ? "selected" : ""}" onclick="state.careMethod='${m.value}';render()">
@@ -2219,26 +2364,59 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
                   </div>
                 </div>
 
-                <div class="form-row">
-                  <div class="field">
-                    <label>Jabón / Aditivo utilizado (opcional)</label>
-                    <input type="text" name="aditivo" class="input" placeholder="Ej. Samurai Soap, Woolite Dark…" />
-                  </div>
-                  <div class="field" style="justify-content:flex-end;">
-                    <div style="display:flex;gap:18px;padding-bottom:10px;font-size:0.85rem;font-weight:600;">
-                      ${state.careMethod === "lavadora" ? `<label><input type="checkbox" name="centrifugado" /> Con centrifugado</label>` : ""}
-                      <label><input type="checkbox" name="vinagre" /> Fijador con vinagre</label>
+                ${state.careMethod === "reparacion" || state.careMethod === "modificacion" ? `
+                  <div class="fieldset-box">
+                    <div class="fieldset-title">${state.careMethod === "reparacion" ? "Detalles de Reparación / Zurcido" : "Detalles de Modificación / Sastrería"}</div>
+                    <div class="form-row-3" style="margin-bottom:10px;">
+                      <div class="field" style="margin-bottom:0;">
+                        <label>${state.careMethod === "reparacion" ? "Tipo de reparación" : "Tipo de modificación"}</label>
+                        <select name="tipo_intervencion" class="input" onchange="document.getElementById('customIntervWrap').style.display = (this.value==='Otra reparación' || this.value==='Otra modificación') ? 'flex' : 'none'">
+                          ${(state.careMethod === "modificacion" ? MOD_INTERVENTIONS : REPAIR_INTERVENTIONS).map((opt) => `<option value="${esc(opt)}">${esc(opt)}</option>`).join("")}
+                        </select>
+                      </div>
+                      <div class="field" style="margin-bottom:0;">
+                        <label>Sastre / Taller (opcional)</label>
+                        <input type="text" name="taller" list="tailorListDatalist" class="input" placeholder="Ej. Ronaldgr, Self Edge…" />
+                        <datalist id="tailorListDatalist">
+                          <option value="Ronaldgr"></option>
+                          <option value="Self Edge"></option>
+                          <option value="Indigo Proof"></option>
+                          <option value="Railcar Fine Goods"></option>
+                          <option value="Hecho en casa (DIY)"></option>
+                        </datalist>
+                      </div>
+                      <div class="field" style="margin-bottom:0;">
+                        <label>Costo aprox. (USD, opcional)</label>
+                        <input type="number" name="costo" min="0" step="0.5" class="input" placeholder="Ej. 35" />
+                      </div>
+                    </div>
+                    <div class="field" id="customIntervWrap" style="display:none;margin-bottom:0;">
+                      <label>Especificá la reparación o modificación personalizada</label>
+                      <input type="text" name="intervencion_custom" class="input" placeholder="Ej. Cambio de forro de pretina en lona selvedge, refuerzo de ojal…" />
                     </div>
                   </div>
+                ` : `
+                  <div class="form-row">
+                    <div class="field">
+                      <label>Jabón / Aditivo utilizado (opcional)</label>
+                      <input type="text" name="aditivo" class="input" placeholder="Ej. Samurai Soap, Woolite Dark…" />
+                    </div>
+                    <div class="field" style="justify-content:flex-end;">
+                      <div style="display:flex;gap:18px;padding-bottom:10px;font-size:0.85rem;font-weight:600;">
+                        ${state.careMethod === "lavadora" ? `<label><input type="checkbox" name="centrifugado" /> Con centrifugado</label>` : ""}
+                        <label><input type="checkbox" name="vinagre" /> Fijador con vinagre</label>
+                      </div>
+                    </div>
+                  </div>
+                `}
+
+                <div class="field">
+                  <label>${state.careMethod === "reparacion" || state.careMethod === "modificacion" ? "Especificaciones técnicas del trabajo realizado" : "Notas de evolución (encogimiento, pérdida de índigo, contraste)"}</label>
+                  <textarea name="observaciones" rows="3" class="input" placeholder="${state.careMethod === "reparacion" || state.careMethod === "modificacion" ? "Ej. Zurcido invisible con hilo 100% algodón índigo en entrepierna, o ruedo chainstitch a 31 pulgadas…" : "Ej. Remojo frío 40 min del revés, secado colgado a la sombra…"}"></textarea>
                 </div>
 
                 <div class="field">
-                  <label>Notas de evolución (encogimiento, pérdida de índigo, contraste)</label>
-                  <textarea name="observaciones" rows="3" class="input" placeholder="Ej. Remojo frío 40 min del revés, secado colgado a la sombra…"></textarea>
-                </div>
-
-                <div class="field">
-                  <label>Fotos después del lavado / cuidado (opcional — sin GPS/EXIF)</label>
+                  <label>Fotos ${state.careMethod === "reparacion" || state.careMethod === "modificacion" ? "del antes / después de la intervención" : "después del lavado / cuidado"} (opcional — sin GPS/EXIF)</label>
                   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
                     <label class="btn btn-outline btn-sm" style="cursor:pointer;">
                       📷 Elegir fotos
@@ -2250,7 +2428,7 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
                     <div class="photo-strip">
                       ${state.careDraftPhotos.map((p) => `
                         <div class="photo-thumb-wrap">
-                          <img src="${p.url}" alt="Lavado" />
+                          <img src="${p.url}" alt="Cuidado" />
                           <button type="button" class="photo-del-btn" onclick="state.careDraftPhotos=state.careDraftPhotos.filter(x=>x.id!=='${p.id}');render()">✕</button>
                         </div>
                       `).join("")}
@@ -2260,7 +2438,7 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
 
                 <div style="display:flex;justify-content:flex-end;gap:10px;">
                   <button type="button" class="btn btn-outline" onclick="state.reportTab='graficos';render()">Cancelar</button>
-                  <button type="submit" class="btn btn-primary">Guardar cuidado / lavado</button>
+                  <button type="submit" class="btn btn-primary">${state.careMethod === "reparacion" || state.careMethod === "modificacion" ? "Guardar reparación / modificación" : "Guardar cuidado / lavado"}</button>
                 </div>
               </form>
             ` : ""}
@@ -2307,20 +2485,27 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
                 <div class="card" style="padding:22px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px;">
                     <div>
-                      <h2 style="font-family:var(--font-serif);font-size:1.22rem;">Historial de Lavados &amp; Cuidado (${cares.length})</h2>
-                      <p style="font-size:0.75rem;color:var(--muted-fg);">Timeline independiente de remojos y mantenimiento</p>
+                      <h2 style="font-family:var(--font-serif);font-size:1.22rem;">Historial de Lavados, Reparaciones &amp; Mods (${cares.length})</h2>
+                      <p style="font-size:0.75rem;color:var(--muted-fg);">Timeline independiente de remojos, zurcidos y sastrería</p>
                     </div>
-                    <button style="font-size:0.78rem;font-weight:700;color:var(--primary);" onclick="state.reportTab='care';render()">+ Añadir</button>
+                    <div style="display:flex;gap:10px;">
+                      <button style="font-size:0.78rem;font-weight:700;color:var(--primary);" onclick="state.careMethod='soaking';state.reportTab='care';render()">+ Lavado</button>
+                      <button style="font-size:0.78rem;font-weight:700;color:var(--copper);" onclick="state.careMethod='reparacion';state.reportTab='care';render()">+ Reparación / Mod</button>
+                    </div>
                   </div>
-                  ${cares.length === 0 ? `<p style="font-size:0.86rem;color:var(--muted-fg);text-align:center;padding:28px 0;">Puro raw intacto: cero lavados registrados.</p>` : cares.map((c) => {
+                  ${cares.length === 0 ? `<p style="font-size:0.86rem;color:var(--muted-fg);text-align:center;padding:28px 0;">Puro raw intacto: cero lavados o reparaciones registrados.</p>` : cares.map((c) => {
                     const mLabel = CARE_METODOS.find((x) => x.value === c.metodo)?.label || c.metodo;
+                    const isInterv = c.metodo === "reparacion" || c.metodo === "modificacion";
                     const evPh = Array.isArray(c.fotos) ? c.fotos : [];
                     return `
                       <div class="timeline-item">
                         <div>
                           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:5px;">
                             <strong style="font-size:0.88rem;">${fmtDate(c.fecha)}</strong>
-                            <span class="badge badge-sky">${esc(mLabel)}</span>
+                            <span class="badge ${isInterv ? "badge-amber" : "badge-sky"}">${esc(mLabel)}</span>
+                            ${c.tipo_intervencion ? `<span style="font-size:0.78rem;font-weight:600;color:var(--fg);">· ${esc(c.tipo_intervencion)}</span>` : ""}
+                            ${c.taller ? `<span style="font-size:0.76rem;color:var(--muted-fg);">· Taller: ${esc(c.taller)}</span>` : ""}
+                            ${c.costo != null ? `<span style="font-size:0.76rem;font-family:var(--font-mono);color:var(--emerald);font-weight:700;">· $${esc(c.costo)}</span>` : ""}
                             ${c.aditivo ? `<span style="font-size:0.76rem;color:var(--muted-fg);">· ${esc(c.aditivo)}</span>` : ""}
                           </div>
                           ${c.observaciones ? `<p style="font-size:0.8rem;color:var(--muted-fg);">${esc(c.observaciones)}</p>` : ""}
@@ -2344,13 +2529,21 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
       ev.preventDefault();
       const fd = new FormData(ev.target);
       const brandSel = fd.get("marca");
-      const finalBrand = brandSel === "otra" ? ((fd.get("marca_otra") || "").toString().trim() || "Independiente") : brandSel;
+      const customBrand = (fd.get("marca_otra") || "").toString().trim();
+      const finalBrand = brandSel === "otra" ? (customBrand || "Independiente") : brandSel;
+      const modelVal = (fd.get("modelo") || "").toString().trim();
+      if (brandSel === "otra" && customBrand) {
+        addPersistentBrand(customBrand, fd.get("tipo") || "denim", "Personalizada");
+      }
+      if (modelVal) {
+        addPersistentModel(modelVal);
+      }
       const item = {
         id: genId(),
         seller_user_id: getUser()?.id || "dev-user-001",
         tipo: fd.get("tipo") || "pantalon",
         marca: finalBrand,
-        modelo: (fd.get("modelo") || "").toString().trim(),
+        modelo: modelVal,
         talla: (fd.get("talla") || "").toString().trim(),
         estado_prenda: fd.get("estado_prenda") || "usado_poco",
         precio: fd.get("precio") ? Number(fd.get("precio")) : null,
@@ -2442,19 +2635,22 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
                     <label>Marca</label>
                     <select name="marca" required class="input" onchange="document.getElementById('mktBrandOther').style.display = this.value==='otra' ? 'flex' : 'none'">
                       <option value="">Seleccionar marca…</option>
-                      ${BRANDS.map((b) => `<option value="${esc(b.nombre)}">${esc(b.nombre)}</option>`).join("")}
-                      <option value="otra">Otra / Artesanal…</option>
+                      ${getBrandsList().map((b) => `<option value="${esc(b.nombre)}">${esc(b.nombre)}</option>`).join("")}
+                      <option value="otra">Otra / Agregar marca a la lista…</option>
                     </select>
                   </div>
                 </div>
                 <div class="field" id="mktBrandOther" style="display:none;">
-                  <label>Nombre de la marca</label>
-                  <input type="text" name="marca_otra" class="input" placeholder="Ej. Tanuki, Mister Freedom…" />
+                  <label>Nombre de la nueva marca (se agregará a tu catálogo)</label>
+                  <input type="text" name="marca_otra" class="input" placeholder="Ej. Ronaldgr, Tanuki, Mister Freedom…" />
                 </div>
                 <div class="form-row-3">
                   <div class="field" style="grid-column:span 2;">
                     <label>Modelo y gramaje</label>
-                    <input type="text" name="modelo" required class="input" placeholder="Ej. Momotaro 0405-SP 15.7oz High Tapered" />
+                    <input type="text" name="modelo" list="marketModelsDatalist" required class="input" placeholder="Ej. Momotaro 0405-SP 15.7oz, SCM…" />
+                    <datalist id="marketModelsDatalist">
+                      ${getModelsList().map((m) => `<option value="${esc(m)}"></option>`).join("")}
+                    </datalist>
                   </div>
                   <div class="field">
                     <label>Talla real</label>
@@ -2643,11 +2839,11 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
           ]
         ],
         [
-          "2. Gestión de Prendas, Telas y Rotación",
+          "2. Gestión de Prendas, Telas, Marcas y Modelos (Ronaldgr / SCM)",
           [
             "Soporta jeans, chaquetas (denim, cuero, canvas, otro), camisas de mezclilla y otros tipos de telas.",
-            "Activa: la prenda en rotación actual. En pausa: prendas descansando. Archivada: piezas jubiladas que conservan su historial.",
-            "Usá Editar en cualquier tarjeta para ajustar peso (oz o g/m²), tallas o foto inicial sin perder registros."
+            "El catálogo incluye casas clásicas y sastrería a medida al final de la lista (Ronaldgr con modelo SCM). Además, cualquier nueva marca o modelo que escribas se agrega permanentemente a la lista.",
+            "Activa: la prenda en rotación actual. En pausa: prendas descansando. Archivada: piezas jubiladas que conservan su historial."
           ]
         ],
         [
@@ -2665,10 +2861,10 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
           ]
         ],
         [
-          "5. Timelines Separados de Lavados y Cuidados",
+          "5. Timelines Separados: Lavados, Reparaciones y Modificaciones",
           [
-            "Los remojos (soaking), lavados en tina, lavadora delicado, trapo húmedo/seco y cepillado tienen su propio timeline independiente.",
-            "Así tus lavados nunca quedan enterrados entre cientos de posturas diarias."
+            "Los remojos (soaking), lavados en tina, lavadora delicado, cepillado, reparaciones (zurcido/darning, entrepierna, sashiko, herrajes) y modificaciones de sastrería (ruedo chainstitch, tapering, cintura) tienen su propio timeline independiente.",
+            "En cada reparación o modificación podés anotar tipo de trabajo, sastre/taller (ej. Ronaldgr), costo, notas y fotos del antes/después."
           ]
         ],
         [

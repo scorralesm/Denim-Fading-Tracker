@@ -240,3 +240,28 @@
 **Fix aplicado:** Actualizadas secciones 2, 3 (F6) y 5 de `PLAN_DE_ACCION.md` apuntando exactamente a los archivos vigentes del repositorio (`index.html`, `src/app/market/[id]/page.tsx`, `docs/analisis del mercado y competencia.html`, `Bitácora Debugging.md`, `001_initial.sql` y Engram).
 **Validación:** Lectura verificada de `PLAN_DE_ACCION.md` + push a `origin/master`.
 **Estado:** cerrado.
+
+### 21 — 2026-11-28 — Marca de sastre `Ronaldgr` + Modelo `SCM`, persistencia de nuevas marcas/modelos y módulo de Reparaciones y Modificaciones
+
+**Síntoma / Solicitud del usuario:**
+1. En `prototipo2` se había omitido la marca del sastre **`Ronaldgr`** y el modelo **`SCM`**, que debían aparecer al **final** de sus respectivas listas, además de permitir que cualquier nueva marca o modelo ingresado por el usuario se guarde de forma persistente en la lista.
+2. Agregar registro completo de **Reparaciones (`reparacion`)** y **Modificaciones (`modificacion`)** en las prendas (zurcido/darning, entrepierna, sashiko, herrajes, ruedo chainstitch, tapering, cintura, sastre/taller, costo, notas y fotos sin GPS/EXIF) sin romper lavados ni posturas.
+3. Actualizar `docs/analisis del mercado y competencia.html` y la Guía de Usuario si estos cambios impactaban la comparativa de pros y contras.
+
+**Causa raíz:**
+- `DEFAULT_BRANDS` en `src/lib/supabase/dev-client.ts` y `BRANDS` en `index.html` no incluían `Ronaldgr` al final, `fetchBrands` ordenaba alfabéticamente con `.order("nombre")` y el campo `modelo` no tenía catálogo persistente con `SCM` al final ni guardaba las marcas nuevas en `garment_brands`.
+- `care_events` solo contemplaba métodos de lavado/limpieza (`lavadora`, `tina`, `soaking`, `trapo_humedo`, `trapo_seco`, `cepillado`).
+
+**Fix aplicado:**
+- **Catálogo de marcas y modelos (`Ronaldgr` y `SCM` al final + auto-extensible):**
+  - Agregada `{ id: "br-ronaldgr", nombre: "Ronaldgr", pais_origen: "Sastre / Bespoke", categoria: "denim" }` al final de `DEFAULT_BRANDS` (`src/lib/supabase/dev-client.ts`) y de `BRANDS` (`index.html`), y `DEFAULT_MODELS` terminando en `"SCM"`.
+  - En `dev-client.ts` e `index.html`, `ensureSeeded()` / `initData()` fusionan automáticamente `Ronaldgr` y `SCM` al final si el usuario ya tenía datos previos en `localStorage`, y las inserciones en `garment_brands` se agregan al final (`[...current, ...created]`).
+  - En `use-garments.ts`, `garment-form.tsx`, `market-publish-form.tsx` e `index.html`, al seleccionar `"Ronaldgr"` se sugiere automáticamente el modelo `"SCM"`, y cuando el usuario escribe una marca personalizada (`"otra"`) o un modelo nuevo, se guardan permanentemente al final de `denim_dev_garment_brands` y `denim_dev_garment_models`.
+- **Módulo de Reparaciones (`reparacion`) y Modificaciones (`modificacion`):**
+  - Ampliado `supabase/migrations/001_initial.sql` y `src/types/database.ts` en `public.care_events` con métodos `'reparacion'` y `'modificacion'` y columnas opcionales `tipo_intervencion text`, `taller text`, `costo numeric`.
+  - Actualizados `src/components/garments/care-event-form.tsx`, `src/app/report/page.tsx`, `src/lib/export-report.ts` e `index.html` con selectores de tipos de reparación (entrepierna/darning, rodilla, basta chainstitch, bolsillo, herrajes, sashiko/boro, costura, otra) y modificación (hemming Union Special, tapering, cintura/tiro, herrajes custom, refuerzo preventivo, sastrería bespoke, overdye, otra), campo de sastre/taller (con datalist que incluye `Ronaldgr`), costo en USD, botón directo `🪡 + Reparación / Modificación`, KPIs desglosados y exportación HTML/PDF.
+- **Guía de Usuario y Análisis de Mercado (`docs/analisis del mercado y competencia.html`):**
+  - Actualizados `src/app/guide/page.tsx`, `viewGuide()` en `index.html` y `docs/analisis del mercado y competencia.html` pasando reparaciones/modificaciones y catálogo extensible de brecha pendiente a fortaleza implementada frente a DENIMHEAD.
+
+**Validación:** `npm run type-check` (`tsc --noEmit` código 0) y validación sintáctica `vm.Script` de `index.html` (128,111 bytes JS OK).
+**Estado:** cerrado.

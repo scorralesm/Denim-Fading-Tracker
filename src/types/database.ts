@@ -185,10 +185,21 @@ export type Database = {
           id: string;
           garment_id: string;
           fecha: string;
-          metodo: "lavadora" | "tina" | "soaking" | "trapo_humedo" | "trapo_seco" | "cepillado";
+          metodo:
+            | "lavadora"
+            | "tina"
+            | "soaking"
+            | "trapo_humedo"
+            | "trapo_seco"
+            | "cepillado"
+            | "reparacion"
+            | "modificacion";
           centrifugado: boolean;
           vinagre: boolean;
           aditivo: string | null;
+          tipo_intervencion?: string | null;
+          taller?: string | null;
+          costo?: number | null;
           observaciones: string | null;
           dias_acumulados: number;
           fotos: any[];
@@ -198,10 +209,21 @@ export type Database = {
           id?: string;
           garment_id: string;
           fecha: string;
-          metodo: "lavadora" | "tina" | "soaking" | "trapo_humedo" | "trapo_seco" | "cepillado";
+          metodo:
+            | "lavadora"
+            | "tina"
+            | "soaking"
+            | "trapo_humedo"
+            | "trapo_seco"
+            | "cepillado"
+            | "reparacion"
+            | "modificacion";
           centrifugado?: boolean;
           vinagre?: boolean;
           aditivo?: string | null;
+          tipo_intervencion?: string | null;
+          taller?: string | null;
+          costo?: number | null;
           observaciones?: string | null;
           dias_acumulados?: number;
           fotos?: any[];
@@ -211,10 +233,21 @@ export type Database = {
           id?: string;
           garment_id?: string;
           fecha?: string;
-          metodo?: "lavadora" | "tina" | "soaking" | "trapo_humedo" | "trapo_seco" | "cepillado";
+          metodo?:
+            | "lavadora"
+            | "tina"
+            | "soaking"
+            | "trapo_humedo"
+            | "trapo_seco"
+            | "cepillado"
+            | "reparacion"
+            | "modificacion";
           centrifugado?: boolean;
           vinagre?: boolean;
           aditivo?: string | null;
+          tipo_intervencion?: string | null;
+          taller?: string | null;
+          costo?: number | null;
           observaciones?: string | null;
           dias_acumulados?: number;
           fotos?: any[];

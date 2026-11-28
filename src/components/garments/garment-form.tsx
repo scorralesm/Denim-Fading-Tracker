@@ -51,7 +51,15 @@ export function GarmentForm({
   onCancel,
 }: GarmentFormProps) {
   const { user } = useAuth();
-  const { garments, createGarment, updateGarment, brands } = useGarments();
+  const {
+    garments,
+    createGarment,
+    updateGarment,
+    brands,
+    models,
+    createBrand,
+    addCustomModel,
+  } = useGarments();
   const [values, setValues] = useState<z.infer<typeof garmentSchema>>(INITIAL_VALUES);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -64,13 +72,16 @@ export function GarmentForm({
     if (isEdit && garmentId) {
       const target = garments.find((g) => g.id === garmentId);
       if (target) {
-        const isCustom = Boolean(target.marca_otra);
+        const brandInCatalog = brands.some(
+          (b) => b.nombre.toLowerCase() === String(target.marca || "").toLowerCase()
+        );
+        const isCustom = Boolean(target.marca_otra) && !brandInCatalog;
         setShowCustomBrand(isCustom);
         setValues({
           tipo: target.tipo,
           subtipo_jacket: target.subtipo_jacket ?? undefined,
           marca: isCustom ? "otra" : target.marca ?? "",
-          marca_otra: target.marca_otra ?? undefined,
+          marca_otra: isCustom ? target.marca_otra ?? undefined : undefined,
           modelo: target.modelo ?? undefined,
           color: target.color ?? undefined,
           fecha_inicio: target.fecha_inicio,
@@ -98,15 +109,12 @@ export function GarmentForm({
         }
       }
     }
-  }, [isEdit, garmentId, garments]);
+  }, [isEdit, garmentId, garments, brands]);
 
   const targetCategory = mapTipoToBrandCategory(values.tipo);
-  const filteredBrands = brands.filter(
-    (b) => b.categoria === targetCategory || b.categoria === "denim"
-  );
-  // Deduplicate by brand name while preserving order
+  // Show all brands in catalog order (Ronaldgr & user-added brands stay at the end)
   const uniqueBrands = Array.from(
-    new Map(filteredBrands.map((b) => [b.nombre, b])).values()
+    new Map(brands.map((b) => [b.nombre, b])).values()
   );
 
   const handleChange = useCallback(
@@ -126,7 +134,15 @@ export function GarmentForm({
   const handleBrandChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
       const val = e.target.value;
-      setValues((prev) => ({ ...prev, marca: val, marca_otra: undefined }));
+      setValues((prev) => ({
+        ...prev,
+        marca: val,
+        marca_otra: undefined,
+        modelo:
+          val.toLowerCase() === "ronaldgr" && !prev.modelo
+            ? "SCM"
+            : prev.modelo,
+      }));
       setShowCustomBrand(val === "otra");
     },
     []
@@ -146,6 +162,18 @@ export function GarmentForm({
 
       const resolvedBrand =
         parsed.marca === "otra" ? parsed.marca_otra?.trim() || "Otra" : parsed.marca;
+
+      if (parsed.marca === "otra" && parsed.marca_otra?.trim()) {
+        await createBrand({
+          nombre: parsed.marca_otra.trim(),
+          categoria: targetCategory,
+          pais_origen: "Personalizada",
+        });
+      }
+
+      if (parsed.modelo?.trim()) {
+        addCustomModel(parsed.modelo.trim());
+      }
 
       const payload = {
         ...parsed,
@@ -263,12 +291,14 @@ export function GarmentForm({
 
       {showCustomBrand && (
         <div className="space-y-1.5">
-          <label className="block text-sm font-medium">Nombre de la marca personalizada</label>
+          <label className="block text-sm font-medium">
+            Nombre de la nueva marca (se agregará al final de tu catálogo)
+          </label>
           <input
             required
             value={values.marca_otra ?? ""}
             onChange={(e) => handleChange("marca_otra", e.target.value || undefined)}
-            placeholder="Ej. Companion Denim, Soso Brothers…"
+            placeholder="Ej. Ronaldgr, Companion Denim, Soso Brothers…"
             className="input-field"
           />
           {errors.marca_otra && (
@@ -279,13 +309,24 @@ export function GarmentForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="block text-sm font-medium">Modelo / Corte</label>
+          <div className="flex items-center justify-between">
+            <label className="block text-sm font-medium">Modelo / Corte</label>
+            <span className="text-[11px] text-muted-foreground">
+              Elige de la lista o escribe uno nuevo
+            </span>
+          </div>
           <input
+            list="garment-models-datalist"
             value={values.modelo ?? ""}
             onChange={(e) => handleChange("modelo", e.target.value || undefined)}
-            placeholder="Ej. IH-634S, XX-019, 1955 501…"
+            placeholder="Ej. IH-634S, XX-019, 1955 501, SCM…"
             className="input-field"
           />
+          <datalist id="garment-models-datalist">
+            {models.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
         </div>
         <div className="space-y-1.5">
           <label className="block text-sm font-medium">Tinte / Color</label>

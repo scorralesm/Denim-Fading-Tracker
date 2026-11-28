@@ -86,8 +86,15 @@ export function downloadHtmlReport(params: {
   <div class="kpis">
     <div class="card kpi"><b>${wearEvents.length}</b><span>Posturas</span></div>
     <div class="card kpi"><b>${esc(totalHours)}h</b><span>Horas totales</span></div>
-    <div class="card kpi"><b>${careEvents.length}</b><span>Cuidados / Lavados</span></div>
+    <div class="card kpi"><b>${careEvents.length}</b><span>Lavados / Reparaciones</span></div>
     <div class="card kpi"><b>${daysSinceStart}d</b><span>Edad en rotación</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Historial de Lavados, Reparaciones y Modificaciones (${careEvents.length})</h3>
+    <table><thead><tr><th>Fecha</th><th>Método</th><th>Detalle / Intervención</th><th>Taller / Aditivo</th><th>Notas</th></tr></thead><tbody>
+      ${careEvents.map((c) => `<tr><td>${esc(c.fecha)}</td><td>${esc(c.metodo)}</td><td>${esc(c.tipo_intervencion || "—")}${c.costo != null ? ` ($${esc(c.costo)})` : ""}</td><td>${esc(c.taller || c.aditivo || "—")}</td><td>${esc(c.observaciones || "—")}</td></tr>`).join("") || "<tr><td colspan='5'>Sin registros</td></tr>"}
+    </tbody></table>
   </div>
 
   <div class="card">
