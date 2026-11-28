@@ -81,11 +81,11 @@ export default function Home() {
                 <span className="h-5 w-5 rounded bg-white p-0.5 inline-flex items-center justify-center">
                   <img
                     src="/images/q-logo.png"
-                    alt="Calidad QCI S.A."
+                    alt="Calidad QCI Labs"
                     className="h-full w-full object-contain"
                   />
                 </span>
-                Respaldado por QCI S.A.
+                Respaldado por QCI Labs
               </span>
             </div>
           </div>

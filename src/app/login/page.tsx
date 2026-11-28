@@ -10,7 +10,7 @@ export default function LoginPage() {
           <div className="rounded-xl bg-white px-4 py-2 border border-border shadow-xs">
             <img
               src="/images/qci-logo.jpeg"
-              alt="QCI S.A."
+              alt="QCI Labs"
               className="h-9 w-auto object-contain"
             />
           </div>
@@ -19,7 +19,7 @@ export default function LoginPage() {
           <LoginForm />
         </div>
         <p className="text-center text-xs text-muted-foreground">
-          QCI S.A. — Seguridad Row-Level Security y fotos privadas firmadas.
+          QCI Labs — Seguridad Row-Level Security y fotos privadas firmadas.
         </p>
       </div>
     </main>

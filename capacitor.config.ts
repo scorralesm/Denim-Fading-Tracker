@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.qci.denimsa",
-  appName: "Denim SA",
+  appId: "com.qcilabs.denimfadingtracker",
+  appName: "Denim Fading Tracker",
   webDir: "out",
   bundledWebRuntime: false,
   server: {

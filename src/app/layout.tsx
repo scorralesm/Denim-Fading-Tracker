@@ -3,9 +3,9 @@ import { Navbar } from "@/components/navbar";
 import "../styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Denim SA — Bitácora Selvedge & Market | QCI S.A.",
+  title: "Denim Fading Tracker — Bitácora Selvedge & Market | QCI Labs",
   description:
-    "Sistema online de seguimiento de evolución de mezclas pesadas, raw denim, jackets y market comunitario. QCI S.A.",
+    "Sistema online de seguimiento de evolución de mezclas pesadas, raw denim, jackets y market comunitario. QCI Labs.",
 };
 
 export default function RootLayout({
@@ -24,16 +24,16 @@ export default function RootLayout({
               <div className="rounded-lg bg-white px-3 py-1.5 border border-border shadow-xs flex items-center">
                 <img
                   src="/images/qci-logo.jpeg"
-                  alt="QCI S.A."
+                  alt="QCI Labs"
                   className="h-7 w-auto object-contain"
                 />
               </div>
               <div className="text-center sm:text-left">
                 <p className="font-semibold text-foreground">
-                  Denim SA — Un producto oficial de QCI S.A.
+                  Denim Fading Tracker — Un producto oficial de QCI Labs
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  Sociedad Anónima constituida en Costa Rica (Ley N° 3284) · Sello de Calidad QCI
+                  División tecnológica QCI Labs (Costa Rica) · Sello de Calidad QCI
                 </p>
               </div>
             </div>

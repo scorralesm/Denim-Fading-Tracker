@@ -8,7 +8,7 @@ type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 const DEV_USER: Profile = {
   id: "dev-user-001",
-  email: "purista@qci.cr",
+  email: "purista@qcilabs.cr",
   nombre: "Purista Selvedge (Modo Local)",
   plan: "pro",
   pro_activated_at: "2026-03-01T00:00:00Z",

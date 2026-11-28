@@ -1,7 +1,7 @@
-# Plan de Acción — Denim SA (Sistema Online de Seguimiento de Prendas)
+# Plan de Acción — Denim Fading Tracker (Sistema Online de Seguimiento de Prendas)
 
 > Proyecto: `C:/Users/final/AA_PROYECTOS IA/Denim fade Traking/prototipo2/`
-> Sociedad: **QCI S.A.** (Sociedad Anónima, Costa Rica, Ley N° 3284) — Sello de calidad `public/images/q-logo.png` (`Q.png`) y logo corporativo `public/images/qci-logo.jpeg` (`QCI.jpeg`).
+> Sociedad: **QCI Labs** (Sociedad Anónima, Costa Rica, Ley N° 3284) — Sello de calidad `public/images/q-logo.png` (`Q.png`) y logo corporativo `public/images/qci-logo.jpeg` (`QCI.jpeg`).
 > Estado: UI rediseñada (Selvedge Indigo & Copper), funcional al 100% en modo local y validada con `tsc --noEmit` + `next build`. Lista para vincular Supabase cloud y compilado Capacitor.
 > Contrato de continuación: este documento permite que cualquier modelo de IA retome el trabajo sin perder contexto.
 
@@ -18,7 +18,7 @@
 | Market / Comunidad | `market_listings`, `market_interactions`, `user_follows`. RLS estricto. Fotos privadas. |
 | Boots / patina tracking | **Opción B elegida**: app/módulo aparte para monetizar separado. No se integra en esta app (evita recarga y dos nichos distintos). |
 | Monetización | Google Play Store (Android) + Mac App Store (iOS). Instalable gratuito visible en tienda; redirige al registro en línea. Compra Pro/Lifetime vía Play Billing / StoreKit, sincronizada a Supabase. |
-| Sociedad anónima | **Constitución confirmada** (QCI S.A., Costa Rica, Ley N° 3284). Base legal: `https://github.com/syntax-hq/ConformacionSA` (hoja de ruta, plan de negocios, plan sociedad y desarrollo). La cuenta de desarrollador de Google Play / Apple y los contratos de Supabase/Vercel están a nombre de la S.A. |
+| Sociedad anónima | **Constitución confirmada** (QCI Labs, Costa Rica, Ley N° 3284). Base legal: `https://github.com/syntax-hq/ConformacionSA` (hoja de ruta, plan de negocios, plan sociedad y desarrollo). La cuenta de desarrollador de Google Play / Apple y los contratos de Supabase/Vercel están a nombre de la S.A. |
 | Memoria | Archivos `.md` locales + **Engram** (memoria persistente, id 112-114) y **Bitácora Debugging.md** en paralelo. |
 
 ---
@@ -49,8 +49,8 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 | F6 | Market / Comunidad de prendas | ✅ Hecho (modo dev) | `src/components/market/` |
 | F7 | Capacitor: Android + iOS, Play Billing / StoreKit | ⏳ Pendiente | `android/`, `ios/` |
 | F8 | Política de privacidad + Data Safety para Google Play | ✅ Hecho | `docs/POLITICA_PRIVACIDAD.md`, `docs/DATA_SAFETY.md` |
-| F9 | Verificación de identidad organizacional de QCI S.A. en Play Console (escritura de constitución, representante autorizado) + perfil de pagos de comercio (merchant account) con cuenta bancaria a nombre de la S.A. | ⏳ Pendiente | — |
-| F10 | Publicación en producción (QCI S.A. como titular legal de la app en tiendas) | ⏳ Pendiente | — |
+| F9 | Verificación de identidad organizacional de QCI Labs en Play Console (escritura de constitución, representante autorizado) + perfil de pagos de comercio (merchant account) con cuenta bancaria a nombre de la S.A. | ⏳ Pendiente | — |
+| F10 | Publicación en producción (QCI Labs como titular legal de la app en tiendas) | ⏳ Pendiente | — |
 
 ---
 

@@ -35,7 +35,7 @@ export function ProUpgradeModal({
     try {
       if (platform === "android") {
         setInfoMsg(
-          "El flujo nativo Google Play Billing (`denim_sa_pro_lifetime`) se ejecuta dentro del compilado Android Capacitor."
+          "El flujo nativo Google Play Billing (`denim_fading_tracker_pro_lifetime`) se ejecuta dentro del compilado Android Capacitor."
         );
       } else {
         setInfoMsg(
@@ -54,7 +54,7 @@ export function ProUpgradeModal({
           <div>
             <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-copper">
               <Sparkles className="h-3.5 w-3.5" />
-              Denim SA Lifetime
+              Denim Fading Tracker Lifetime
             </span>
             <h2 className="font-serif text-2xl font-bold mt-0.5">
               {isPro ? "Tu cuenta tiene Plan PRO" : "Desbloquear Plan PRO"}
@@ -129,11 +129,11 @@ export function ProUpgradeModal({
         <div className="flex items-center gap-3 pt-1 border-t border-border">
           <img
             src="/images/q-logo.png"
-            alt="Sello de Calidad QCI S.A."
+            alt="Sello de Calidad QCI Labs"
             className="h-8 w-8 rounded bg-white p-0.5 border border-border object-contain shrink-0"
           />
           <p className="text-[11px] text-muted-foreground leading-relaxed">
-            QCI S.A. — Las compras se procesan de forma segura mediante Google
+            QCI Labs — Las compras se procesan de forma segura mediante Google
             Play Store o Apple App Store sin exponer datos de tarjeta.
           </p>
         </div>

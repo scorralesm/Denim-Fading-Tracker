@@ -1,8 +1,8 @@
 {
-  "name": "denim-sa",
+  "name": "denim-fading-tracker",
   "version": "1.0.0",
   "private": true,
-  "description": "Denim SA — Sistema online de seguimiento de prendas (raw denim, jackets, denim shirts) con market/comunidad. Sociedad anónima QCI S.A.",
+  "description": "Denim Fading Tracker — Sistema online de seguimiento de prendas (raw denim, jackets, denim shirts) con market/comunidad. QCI Labs.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

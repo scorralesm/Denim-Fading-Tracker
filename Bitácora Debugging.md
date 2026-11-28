@@ -1,6 +1,6 @@
-# Bitácora de Debugging — Denim SA (prototipo2)
+# Bitácora de Debugging — Denim Fading Tracker (prototipo2)
 
-> Plantilla viva para registrar fallos, causas y soluciones durante el proyecto Denim SA.
+> Plantilla viva para registrar fallos, causas y soluciones durante el proyecto Denim Fading Tracker (QCI Labs).
 > Propósito: no volver a cometer los mismos errores y permitir que cualquier modelo de IA retome el trabajo con contexto real.
 >
 > Instrucciones:
@@ -21,6 +21,7 @@
 | 13 | 2026-11-28 | UI sin estilos ("se ve horrible"), crashes en `/login`, `/register`, `/garments`, botones muertos, KPIs en `—` y 404 en `/market/[id]` | 1) Faltaba `postcss.config.js` (Tailwind no compilaba nada); 2) `dev-client.ts` devolvía `null` en `insert().select().single()` y carecía de `.neq()` y seed de marcas; 3) `import { Link } from "next/link"` inválido y falta de `cn` en `GarmentList`; 4) Hooks con estado aislado entre componentes; 5) 14 errores TypeScript y re-export `config` en `middleware.ts` | Creación de `postcss.config.js` + sistema de diseño Selvedge/Indigo/Copper; reescritura completa de `dev-client.ts` con eventos reactivos y seed demo; rediseño integral de todas las páginas, KPIs reales, timelines duales separados y nueva ruta `/market/[id]`; limpieza de scripts temporales y 0 errores TS | `npm run type-check` y `npm run build` limpios | cerrado |
 | 14 | 2026-11-28 | Cambio oficial de razón social a **QCI S.A.** e incorporación de logos oficiales (`Q.png` sello de calidad y `QCI.jpeg` logo corporativo con 3 letras) | Actualización de identidad corporativa solicitada por el usuario | Reemplazo global de `QCI Labs S.A.` → `QCI S.A.` y `com.qcilabs.denimsa` → `com.qci.denimsa` en código, migración SQL, configs y `docs/`; copia de `Q.png` a `public/images/q-logo.png` + `src/app/icon.png` y `QCI.jpeg` a `public/images/qci-logo.jpeg`; integración visual en Navbar, Hero, Login, Register, Privacy, Pro Modal y Footer | `npm run type-check` + `npm run build` OK | cerrado |
 | 15 | 2026-11-28 | Solicitud de detener servidores activos y entregar `index.html` autónomo en la raíz para abrir con doble clic sin correr comandos | El usuario requiere ejecución local instantánea (`file://`) sin levantar procesos `node`/`next` | Detención de todos los servidores locales en puertos `3000-3099` y creación de `index.html` autónomo en raíz con diseño Selvedge Indigo & Copper, logos `Q.png`/`QCI.jpeg` relativos y almacenamiento compartido `denim_dev_*` en `localStorage` | `vm.Script` JS syntax OK | cerrado |
+| 16 | 2026-11-28 | Cambio oficial de nombre de producto a **Denim Fading Tracker** y división tecnológica a **QCI Labs** | Ajuste de nomenclatura de producto y división solicitado por el usuario | Reemplazo global en `index.html`, `src/**`, `package.json`, `capacitor.config.ts`, migración SQL, `README.md`, `PLAN_DE_ACCION.md` y `docs/**` | `tsc --noEmit` + `vm.Script` OK | cerrado |
 
 ---
 

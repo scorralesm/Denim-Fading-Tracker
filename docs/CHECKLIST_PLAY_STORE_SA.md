@@ -1,15 +1,15 @@
-# Checklist — Publicación de Denim SA en Google Play Store (QCI S.A.)
+# Checklist — Publicación de Denim Fading Tracker en Google Play Store (QCI Labs)
 
-> Titular: QCI S.A. (Sociedad Anónima, Costa Rica, Ley N° 3284)
-> App: Denim SA — Seguimiento de prendas y market/comunidad
+> Titular: QCI Labs (Sociedad Anónima, Costa Rica, Ley N° 3284)
+> App: Denim Fading Tracker — Seguimiento de prendas y market/comunidad
 
 ## 1. Cuenta de desarrollador de Play Console (organización)
 
 | Requisito | Estado | Notas |
 |-----------|--------|-------|
-| Cuenta de desarrollador tipo **organización** (no personal) | ⏳ Pendiente | A nombre de QCI S.A. |
+| Cuenta de desarrollador tipo **organización** (no personal) | ⏳ Pendiente | A nombre de QCI Labs |
 | Cuota de registro: $25 USD (pago único) | ⏳ Pendiente | Método de pago de la S.A. |
-| Verificación de identidad organizacional | ⏳ Pendiente | Escritura de constitución de QCI S.A. + documento de identidad del representante autorizado |
+| Verificación de identidad organizacional | ⏳ Pendiente | Escritura de constitución de QCI Labs + documento de identidad del representante autorizado |
 | Declaración de comerciante / no comerciante (EEUU/UK) | ⏳ Pendiente | Obligatorio antes del 1 de febrero de 2027 |
 
 > Nota: Como es cuenta de organización, **NO aplica** el requisito de Closed Beta con 12-20 testers durante 14 días (eso es solo para cuentas personales creadas después del 13 de noviembre de 2023).
@@ -18,20 +18,20 @@
 
 | Requisito | Estado | Notas |
 |-----------|--------|-------|
-| Perfil de pagos de comercio en Google Payments Center | ⏳ Pendiente | A nombre de QCI S.A. |
-| Cuenta bancaria a nombre de QCI S.A. | ⏳ Pendiente | Para recibir pagos mensuales de Google |
+| Perfil de pagos de comercio en Google Payments Center | ⏳ Pendiente | A nombre de QCI Labs |
+| Cuenta bancaria a nombre de QCI Labs | ⏳ Pendiente | Para recibir pagos mensuales de Google |
 | Tipo de cuenta: negocio/organización | ⏳ Pendiente | No cuenta personal |
 
 ## 3. App y publicación
 
 | Requisito | Estado | Notas |
 |-----------|--------|-------|
-| AAB firmado con keystore de QCI S.A. | ⏳ Pendiente | `./gradlew bundleRelease` |
-| Nombre de la app: Denim SA | ⏳ Pendiente | |
-| Nombre del desarrollador: QCI S.A. | ⏳ Pendiente | |
+| AAB firmado con keystore de QCI Labs | ⏳ Pendiente | `./gradlew bundleRelease` |
+| Nombre de la app: Denim Fading Tracker | ⏳ Pendiente | |
+| Nombre del desarrollador: QCI Labs | ⏳ Pendiente | |
 | Política de privacidad pública | ✅ Hecho | `docs/POLITICA_PRIVACIDAD.md` |
 | Data Safety completada | ✅ Hecho | `docs/DATA_SAFETY.md` |
-| Producto In-App: `denim_sa_pro_lifetime` (pago único, no consumible) | ⏳ Pendiente | En Play Console |
+| Producto In-App: `denim_fading_tracker_pro_lifetime` (pago único, no consumible) | ⏳ Pendiente | En Play Console |
 | Precio sugerido: $4.99 - $6.99 USD | ⏳ Pendiente | |
 
 ## 4. Validación de pagos (Edge Function de Supabase)
@@ -45,7 +45,7 @@
 
 | Requisito | Estado | Notas |
 |-----------|--------|-------|
-| Cuenta de desarrollador de Apple a nombre de QCI S.A. | ⏳ Pendiente | $99 USD/año |
+| Cuenta de desarrollador de Apple a nombre de QCI Labs | ⏳ Pendiente | $99 USD/año |
 | StoreKit para compra Pro/Lifetime | ⏳ Pendiente | |
 | Edge Function `validate-storekit` | ⏳ Pendiente | Valida recibo con Apple |
 
@@ -70,7 +70,7 @@ cd android
 
 ## 7. Notas importantes
 
-- El nombre legal que aparece en Play Store debe ser **QCI S.A.** (exacto como en la escritura de constitución).
+- El nombre legal que aparece en Play Store debe ser **QCI Labs** (exacto como en la escritura de constitución).
 - Los pagos de compras in-app se depositan en la cuenta bancaria de la S.A.
 - Google retiene su comisión (15% primer millón USD/año, 30% después).
 - No se requiere Closed Beta para cuentas de organización.

@@ -1,6 +1,6 @@
-# Denim SA — Sistema Online de Seguimiento de Prendas
+# Denim Fading Tracker — Sistema Online de Seguimiento de Prendas
 
-> Sociedad anónima **QCI S.A.** (Sello de Calidad `public/images/q-logo.png` y logo corporativo `public/images/qci-logo.jpeg`). App en línea con Supabase + Auth, Vercel, Capacitor (iOS/Android). Seguridad y autenticación top.
+> División tecnológica **QCI Labs** (Sello de Calidad `public/images/q-logo.png` y logo corporativo `public/images/qci-logo.jpeg`). App en línea con Supabase + Auth, Vercel, Capacitor (iOS/Android). Seguridad y autenticación top.
 
 ## Estructura del proyecto
 

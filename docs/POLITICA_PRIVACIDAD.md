@@ -1,12 +1,12 @@
-# Política de Privacidad — Denim SA
+# Política de Privacidad — Denim Fading Tracker
 
-> Titular: **QCI S.A.** (Sociedad Anónima, Costa Rica, Ley N° 3284)
-> Aplicación: Denim SA — Seguimiento de prendas y market/comunidad
+> Titular: **QCI Labs** (Sociedad Anónima, Costa Rica, Ley N° 3284)
+> Aplicación: Denim Fading Tracker — Seguimiento de prendas y market/comunidad
 > Plataformas: Web (Vercel), Android (Google Play Store), iOS (Mac App Store)
 
 ## 1. Responsable del tratamiento
 
-**QCI S.A.** es el responsable del tratamiento de los datos personales recopilados a través de la aplicación Denim SA, su sitio web y sus versiones móviles.
+**QCI Labs** es el responsable del tratamiento de los datos personales recopilados a través de la aplicación Denim Fading Tracker, su sitio web y sus versiones móviles.
 
 ## 2. Datos que recopilamos
 
@@ -14,7 +14,7 @@ La aplicación está diseñada bajo el principio **offline-first y privacidad po
 
 ### 2.1 Datos de cuenta (autenticación)
 - Correo electrónico (para autenticación con Supabase Auth).
-- Contraseña (almacenada de forma hasheada por Supabase; QCI S.A. no almacena contraseñas en texto plano).
+- Contraseña (almacenada de forma hasheada por Supabase; QCI Labs no almacena contraseñas en texto plano).
 - Nombre y plan (free / pro).
 
 ### 2.2 Datos de prendas y registros
@@ -28,7 +28,7 @@ La aplicación está diseñada bajo el principio **offline-first y privacidad po
 - Interacciones: likes, comentarios, seguir usuarios.
 
 ### 2.4 Datos de pago
-- QCI S.A. **no maneja datos de tarjetas de crédito ni información de pago directamente**.
+- QCI Labs **no maneja datos de tarjetas de crédito ni información de pago directamente**.
 - Los pagos se procesan a través de **Google Play Billing** (Android) y **StoreKit** (iOS/Mac App Store).
 - Solo se almacena el `store_receipt_token` (identificador de recibo de la tienda) para activar el plan Pro y permitir restaurar compras.
 
@@ -42,7 +42,7 @@ La aplicación está diseñada bajo el principio **offline-first y privacidad po
 
 ## 4. Base legal
 
-- Ejecución de un contrato (términos de servicio entre el usuario y QCI S.A.).
+- Ejecución de un contrato (términos de servicio entre el usuario y QCI Labs).
 - Consentimiento del usuario (para fotos, ubicación, market).
 - Interés legítimo (seguridad, prevención de fraude, auditoría).
 
@@ -63,7 +63,7 @@ El usuario puede:
 - Solicitar la eliminación de su cuenta y todos sus datos asociados.
 - Retirar el consentimiento en cualquier momento.
 
-Para ejercer estos derechos, contactar a QCI S.A. a través del canal de soporte indicado en la app.
+Para ejercer estos derechos, contactar a QCI Labs a través del canal de soporte indicado en la app.
 
 ## 7. Retención
 
@@ -84,6 +84,6 @@ La app no está dirigida a menores de 13 años. No se recopilan datos de menores
 
 ## 11. Contacto
 
-QCI S.A. — Soporte: a través de la aplicación Denim SA.
+QCI Labs — Soporte: a través de la aplicación Denim Fading Tracker.
 
 Última actualización: 2026

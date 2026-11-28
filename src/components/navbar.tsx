@@ -45,17 +45,17 @@ export function Navbar() {
             <div className="h-9 w-9 rounded-lg bg-white p-1 flex items-center justify-center shadow-sm ring-1 ring-border">
               <img
                 src="/images/q-logo.png"
-                alt="Sello de Calidad QCI S.A."
+                alt="Sello de Calidad QCI Labs"
                 className="h-full w-full object-contain"
               />
             </div>
             <div className="leading-tight">
               <div className="flex items-center gap-2">
-                <span className="font-serif font-bold text-lg tracking-tight text-foreground">
-                  Denim SA
+                <span className="font-serif font-bold text-base sm:text-lg tracking-tight text-foreground">
+                  Denim Fading Tracker
                 </span>
                 <span className="hidden lg:inline-block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  by QCI S.A.
+                  by QCI Labs
                 </span>
                 {isDevMode && (
                   <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 border border-amber-500/30">

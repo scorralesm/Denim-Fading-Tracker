@@ -14,7 +14,7 @@ const PILLARS = [
   {
     icon: ShieldCheck,
     title: "Pagos delegados a tiendas oficiales",
-    body: "El desbloqueo Pro Lifetime se procesa exclusivamente mediante Google Play Billing y Apple StoreKit. QCI S.A. nunca almacena números de tarjeta.",
+    body: "El desbloqueo Pro Lifetime se procesa exclusivamente mediante Google Play Billing y Apple StoreKit. QCI Labs nunca almacena números de tarjeta.",
   },
   {
     icon: Trash2,
@@ -35,13 +35,13 @@ export default function PrivacyPage() {
             Política de Privacidad y Protección de Datos
           </h1>
           <p className="text-sm text-muted-foreground">
-            Titular responsable: <strong>QCI S.A.</strong> (Sociedad Anónima constituida en Costa Rica bajo la Ley N° 3284).
+            División responsable: <strong>QCI Labs</strong> (Costa Rica).
           </p>
         </div>
         <div className="rounded-xl bg-white px-4 py-2.5 border border-border shadow-xs self-start">
           <img
             src="/images/qci-logo.jpeg"
-            alt="QCI S.A."
+            alt="QCI Labs"
             className="h-9 w-auto object-contain"
           />
         </div>
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
           Datos recopilados y finalidad
         </h3>
         <p>
-          Denim SA almacena únicamente tu correo de autenticación, estado de plan
+          Denim Fading Tracker almacena únicamente tu correo de autenticación, estado de plan
           (Free o Pro), fichas técnicas de tus prendas, eventos de postura/cuidado
           y las publicaciones que decidas compartir voluntariamente en el Market
           comunitario. No vendemos datos a terceros ni incluimos rastreadores

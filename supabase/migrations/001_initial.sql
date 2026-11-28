@@ -1,5 +1,5 @@
--- Denim SA — Migración inicial (schema v1)
--- Sociedad anónima QCI S.A.
+-- Denim Fading Tracker — Migración inicial (schema v1)
+-- QCI Labs
 -- Seguridad: RLS estricto en todas las tablas por user_id
 
 -- Enable UUID extension
