@@ -7,6 +7,7 @@ import {
   Shirt,
   BarChart3,
   Store,
+  BookOpen,
   ShieldCheck,
   Sparkles,
   LogOut,
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { href: "/garments", label: "Mis Prendas", icon: Shirt },
   { href: "/report", label: "Bitácora & Fade", icon: BarChart3 },
   { href: "/market", label: "Market", icon: Store },
+  { href: "/guide", label: "Guía", icon: BookOpen },
   { href: "/privacy", label: "Privacidad", icon: ShieldCheck },
 ];
 

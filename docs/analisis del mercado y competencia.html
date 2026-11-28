@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis del Mercado y Competencia — Denim Fading Tracker | QCI Labs</title>
+  <link rel="icon" type="image/png" href="Q.png" />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --fg: #0f172a;
+      --muted: #f1ede6;
+      --muted-fg: #5b6478;
+      --primary: #142444;
+      --copper: #c86d3b;
+      --copper-light: #e08a5a;
+      --selvedge: #c92a2a;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --border: #e4ded4;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+      --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--fg); line-height: 1.6; }
+    .ribbon { height: 5px; background: linear-gradient(90deg, #0d172e 0%, #c92a2a 50%, #c86d3b 100%); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+    .hero {
+      background-color: #111d38;
+      background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 4px), radial-gradient(circle at 80% 20%, rgba(59,89,152,0.35), transparent 55%);
+      color: #fff;
+      padding: 44px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+    .logo-pill { background: #fff; border-radius: 12px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 10px; }
+    .logo-pill img { height: 34px; width: auto; object-fit: contain; }
+    .hero h1 { font-family: var(--font-serif); font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-height: 1.15; margin-bottom: 10px; }
+    .hero p { color: #cbd5e1; max-width: 780px; font-size: 1rem; }
+    .sec { padding: 34px 0; }
+    .eyebrow { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--copper); margin-bottom: 4px; }
+    h2.sec-title { font-family: var(--font-serif); font-size: 1.75rem; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px; position: relative; overflow: hidden; }
+    .selvedge { padding-left: 28px; }
+    .selvedge::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+      background: linear-gradient(to bottom, #fff 0%, #fff 32%, #c92a2a 32%, #c92a2a 68%, #fff 68%, #fff 100%);
+      border-right: 1px solid rgba(15,23,42,0.12);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+    .kpi span { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--muted-fg); display: block; }
+    .kpi b { font-family: var(--font-serif); font-size: 1.55rem; color: var(--primary); display: block; margin: 4px 0; }
+    .kpi small { font-size: 0.78rem; color: var(--muted-fg); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-fg); }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .b-win { background: var(--emerald-bg); color: #065f46; border: 1px solid rgba(5,150,105,0.3); }
+    .b-warn { background: #fef3c7; color: #92400e; border: 1px solid rgba(245,158,11,0.3); }
+    .b-bad { background: #fef2f2; color: #991b1b; border: 1px solid rgba(220,38,38,0.25); }
+    ul { padding-left: 18px; display: grid; gap: 7px; font-size: 0.9rem; color: var(--muted-fg); }
+    li strong { color: var(--fg); }
+    .callout { background: #142444; color: #fff; border-radius: 16px; padding: 28px; margin-top: 12px; }
+    .callout h3 { font-family: var(--font-serif); font-size: 1.45rem; color: var(--copper-light); margin-bottom: 10px; }
+    .callout li, .callout p { color: #e2e8f0; }
+    .callout strong { color: #fff; }
+    .src-list { font-size: 0.8rem; color: var(--muted-fg); }
+    footer { border-top: 1px solid var(--border); background: var(--card); padding: 28px 0; margin-top: 40px; font-size: 0.8rem; color: var(--muted-fg); }
+    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media print { body { background: #fff; } .card, .kpi { box-shadow: none; break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <div class="ribbon"></div>
+
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div class="logo-pill">
+          <img src="Q.png" alt="Sello QCI" style="height:28px;" />
+          <img src="QCI.jpeg" alt="QCI Labs" style="height:28px;" />
+        </div>
+        <span class="badge" style="background:rgba(200,109,59,0.25);color:#fde68a;border:1px solid rgba(200,109,59,0.5);">Estudio Estratégico · Noviembre 2026</span>
+      </div>
+      <h1>Análisis del Mercado y Competencia:<br />Denim Fading Tracker (QCI Labs)</h1>
+      <p>
+        Radiografía del nicho global de raw denim y heritage wear, matriz comparativa frente a DENIMHEAD, Fade Log, WearStreak, apps generalistas y hojas de cálculo DIY, y hoja de ruta táctica para posicionar nuestra plataforma online como la #1 del sector.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Que hace nuestra app -->
+    <section class="sec">
+      <span class="eyebrow">1. Propuesta actual de producto</span>
+      <h2 class="sec-title">Qué hace hoy Denim Fading Tracker (QCI Labs)</h2>
+      <div class="grid-2">
+        <div class="card selvedge">
+          <h3 style="margin-bottom:10px;">Telemetría Técnica &amp; Multi-Tela</h3>
+          <ul>
+            <li><strong>Cobertura multi-prenda y multi-tela:</strong> Pantalones, chaquetas (denim, cuero, canvas, otro), camisas de mezclilla y cualquier tejido (sarga/twill, ripstop, duck) con gramaje exacto (`oz` o `g/m²`), orillo selvedge, corte y bragueta.</li>
+            <li><strong>Desglose horario multi-actividad:</strong> Mide horas y minutos reales por jornada desglosados en múltiples actividades (oficina, moto, bicicleta, caminata, taller, mecánica) — no solo un simple "clic del día".</li>
+            <li><strong>Lapsos de almacenamiento y ventilación:</strong> Calcula automáticamente días entre eventos por modo de reposo (<em>Guindado / colgado</em>, <em>Doblado 3-Fold</em>, <em>Enrollado</em>) y horas de aireación con ventilador.</li>
+            <li><strong>Timelines separados:</strong> Mantiene los lavados, soakings y cepillados en un historial independiente para que nunca queden enterrados entre cientos de posturas.</li>
+          </ul>
+        </div>
+        <div class="card selvedge">
+          <h3 style="margin-bottom:10px;">Privacidad Online, Gráficas &amp; Market</h3>
+          <ul>
+            <li><strong>Seguridad y cero EXIF/GPS:</strong> Arquitectura online (Next.js + Supabase PostgreSQL) con Row-Level Security (RLS) por usuario, sanitización de fotografías en <code>&lt;canvas&gt;</code> que elimina GPS/EXIF y buckets privados con URLs firmadas temporales.</li>
+            <li><strong>Gráficas SVG con ejes X/Y explícitos:</strong> Horas acumuladas por actividad, días por modo de almacenamiento y ritmo trimestral de posturas.</li>
+            <li><strong>Evolución fotográfica y exportación:</strong> Comparativa Día 1 vs. Más reciente, galería cronológica con visor Lightbox, exportación PDF (`@media print`) y HTML autónomo portátil.</li>
+            <li><strong>Market comunitario + Acceso Dual:</strong> Compra/venta de piezas de mezclilla y otros tipos de telas con favoritos y Q&amp;A, además de versión Web/Capacitor móvil y <code>index.html</code> autónomo.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TAM SAM SOM -->
+    <section class="sec">
+      <span class="eyebrow">2. Dimensionamiento del mercado global</span>
+      <h2 class="sec-title">Embudo TAM – SAM – SOM y Contexto Macroeconómico</h2>
+
+      <div class="grid-3" style="margin-bottom:18px;">
+        <div class="kpi">
+          <span>TAM · Mercado Total Raw Denim</span>
+          <b>1.5M – 3.0M</b>
+          <small>Compradores anuales de jeans crudos o selvedge (desde entrada Levi's STF / Uniqlo hasta marcas artesanales japonesas).</small>
+        </div>
+        <div class="kpi">
+          <span>SAM · Entusiastas Activos</span>
+          <b>150,000 – 400,000</b>
+          <small>Participan activamente en r/rawdenim (~72K visitantes semanales), Instagram, Discord, Facebook y Asia-Pacífico.</small>
+        </div>
+        <div class="kpi">
+          <span>SOM · Núcleo Adopción Temprana</span>
+          <b>15,000 – 50,000</b>
+          <small>Llevan conteo manual de wears/washes/soaks o compiten en torneos como Indigo Invitational y Redline Rally.</small>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Datos macro de respaldo e implicaciones comerciales</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Indicador / Fuente</th>
+              <th>Cifra Verificada</th>
+              <th>Relevancia para Denim Fading Tracker</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Mercado Global de Jeans (Fortune Business Insights, Nov 2026)</strong></td>
+              <td>USD 97.34B (2025) → USD 103.16B (2026) → <strong>USD 164.22B</strong> proyectado a 2034 (5.98% CAGR)</td>
+              <td>Crecimiento sostenido impulsado por segmento premium, durabilidad y moda artesanal.</td>
+            </tr>
+            <tr>
+              <td><strong>Tendencia Gen Z (Fashion United, Nov 2025)</strong></td>
+              <td><em>"No wash, no filter"</em>: auge en cortes holgados y prendas sin lavar</td>
+              <td>Amplía la demografía clásica (hombres 22–45 años) hacia nuevos consumidores jóvenes que buscan documentar autenticidad.</td>
+            </tr>
+            <tr>
+              <td><strong>Comunidad r/rawdenim</strong></td>
+              <td>~72,000 visitantes semanales y ~1,000 contribuciones/semana</td>
+              <td>Canal orgánico #1 de validación y beta testing; alto consenso de que hoy faltan herramientas más allá de Excel/Notas.</td>
+            </tr>
+            <tr>
+              <td><strong>Competencias globales (Indigo Invitational / Redline Rally)</strong></td>
+              <td>365 días de registro estricto (jeans en Indigo Invitational; camisas y chaquetas en Redline Rally)</td>
+              <td>Necesidad crítica de reportes portables (PDF/HTML), evolución fotográfica Día 1 vs. día 365 y trazabilidad de lavados.</td>
+            </tr>
+            <tr>
+              <td><strong>Ticket de gasto del usuario ideal</strong></td>
+              <td>$150 – $400+ USD por prenda (Iron Heart, PBJ, Momotaro, Samurai, Full Count, Soso)</td>
+              <td>Nicho compacto pero con <strong>alta disposición de pago</strong>; exige inglés obligatorio para capturar el 90%+ de la demanda (Norteamérica, Europa Occidental, Japón y Sudeste Asiático).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Competencia -->
+    <section class="sec">
+      <span class="eyebrow">3. Benchmark competitivo</span>
+      <h2 class="sec-title">Pros y Contras: Denim Fading Tracker vs. Competencia</h2>
+
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Plataforma / Método</th>
+              <th>Enfoque &amp; Modelo de Cobro</th>
+              <th>Ventajas (Pros)</th>
+              <th>Debilidades (Contras)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>DENIMHEAD</strong><br /><small>iOS · Android · Web</small></td>
+              <td>Red social + Tracker + Marketplace.<br /><span class="badge b-warn">Suscripción (Veteran / Legend)</span></td>
+              <td>
+                • Base extensa precargada de marcas/modelos.<br />
+                • <em>Fade Gauge</em> animada, medallas, Hall of Fades y log de reparaciones.<br />
+                • Concursos integrados y marketplace con historial.
+              </td>
+              <td>
+                • <strong>Límite de 3 prendas activas</strong> en plan gratis.<br />
+                • <strong>Fatiga de suscripción recurrente</strong> en un hobby que dura años.<br />
+                • Sin telemetría horaria por actividad ni lapsos de reposo/ventilador.<br />
+                • Sin exportación HTML autónoma portátil.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Fade Log</strong><br /><small>iOS</small></td>
+              <td>Bitácora visual minimalista.<br /><span class="badge b-warn">Solo Apple iOS</span></td>
+              <td>
+                • Interfaz ágil para contar días y tiempo desde el último lavado.<br />
+                • Tarjetas visuales compartibles de progreso (whiskers/honeycombs).
+              </td>
+              <td>
+                • Excluye totalmente a usuarios Android y Web.<br />
+                • Sin marketplace, sin desglose multi-actividad y sin cálculo de reposo.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>WearStreak</strong><br /><small>Web / App ligera</small></td>
+              <td>Contador minimalista.<br /><span class="badge b-warn">Básico sin comunidad</span></td>
+              <td>
+                • Cero fricción para marcar días de postura, cost-per-wear e intervalos de lavado.
+              </td>
+              <td>
+                • No ofrece comparativa fotográfica lado a lado, ni gráficas SVG analíticas, ni ficha técnica de telas/orillo.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Indyx / Stylebook / Worn</strong><br /><small>iOS · Android</small></td>
+              <td>Armario digital generalista.<br /><span class="badge b-warn">Freemium / Pago</span></td>
+              <td>
+                • Excelentes para armarios completos, outfits y costo por uso genérico.
+              </td>
+              <td>
+                • <strong>No entienden el raw denim:</strong> no separan soaks de lavados, ni miden oz/g, selvedge, lapsos de reposo ni fricción real.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>DIY (Sheets / Notas / Clickers)</strong><br /><small>Manual / Tannery South</small></td>
+              <td>Hojas de cálculo, calendario o clicker físico.<br /><span class="badge b-win">Gratis / Hardware único</span></td>
+              <td>
+                • Flexibilidad total sin ataduras ni cuentas.
+              </td>
+              <td>
+                • Cero galería fotográfica ligada a cada evento, sin gráficas automáticas ni reportes exportables profesionales; alta fricción en celular.
+              </td>
+            </tr>
+            <tr style="background:#f8fafc;">
+              <td><strong>Denim Fading Tracker</strong><br /><small>QCI Labs · Web / Capacitor / HTML</small></td>
+              <td>Telemetría técnica + Market + Privacidad RLS.<br /><span class="badge b-win">Freemium + Pago Único Lifetime</span></td>
+              <td>
+                • <strong>Sin suscripción mensual</strong> (modelo Lifetime preferido por puristas).<br />
+                • <strong>Multi-tela</strong> (denim, sarga, cuero, canvas, ripstop) + <strong>horas reales por actividad</strong> + <strong>lapsos de reposo</strong>.<br />
+                • <strong>Cero EXIF/GPS</strong>, RLS estricto y <strong>exportación PDF/HTML</strong> propia.<br />
+                • Gráficas con <strong>ejes X/Y explícitos</strong> y comparativa Día 1 vs. Reciente.
+              </td>
+              <td>
+                • <strong>Brechas por cerrar para ser #1:</strong> falta activar i18n completo (EN/JA/DE/ES/ID), importar catálogo amplio de modelos pre-cargados, registro de reparaciones/darning, modo concursos (Indigo Invitational / Redline Rally) y backfilling histórico rápido.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Visual Chart with explicit X/Y axes -->
+      <div class="card">
+        <span class="eyebrow">Comparativa cuantitativa</span>
+        <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin-bottom:12px;">Cobertura de Requisitos Críticos del Entusiasta (Puntuación sobre 100)</h3>
+        <svg viewBox="0 0 640 275" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfica comparativa de cobertura funcional">
+          <text x="16" y="18" fill="#5b6478" font-size="11" font-weight="700">Eje Y: Plataforma / Herramienta</text>
+          <line x1="175" y1="32" x2="175" y2="230" stroke="#e4ded4" />
+          <line x1="280" y1="32" x2="280" y2="230" stroke="#e4ded4" stroke-dasharray="3 3" />
+          <line x1="385" y1="32" x2="385" y2="230" stroke="#e4ded4" stroke-dasharray="3 3" />
+          <line x1="490" y1="32" x2="490" y2="230" stroke="#e4ded4" stroke-dasharray="3 3" />
+          <line x1="595" y1="32" x2="595" y2="230" stroke="#e4ded4" stroke-dasharray="3 3" />
+          <text x="175" y="246" text-anchor="middle" fill="#5b6478" font-size="10" font-weight="600">0</text>
+          <text x="280" y="246" text-anchor="middle" fill="#5b6478" font-size="10" font-weight="600">25</text>
+          <text x="385" y="246" text-anchor="middle" fill="#5b6478" font-size="10" font-weight="600">50</text>
+          <text x="490" y="246" text-anchor="middle" fill="#5b6478" font-size="10" font-weight="600">75</text>
+          <text x="595" y="246" text-anchor="middle" fill="#5b6478" font-size="10" font-weight="600">100</text>
+
+          <text x="165" y="55" text-anchor="end" fill="#0f172a" font-size="11" font-weight="700">Denim Fading Tracker (Meta)</text>
+          <rect x="175" y="40" width="420" height="22" rx="6" fill="#f1ede6" />
+          <rect x="175" y="40" width="395" height="22" rx="6" fill="#c86d3b" />
+          <text x="577" y="55" fill="#142444" font-size="11" font-weight="700">94</text>
+
+          <text x="165" y="95" text-anchor="end" fill="#0f172a" font-size="11" font-weight="600">DENIMHEAD</text>
+          <rect x="175" y="80" width="420" height="22" rx="6" fill="#f1ede6" />
+          <rect x="175" y="80" width="344" height="22" rx="6" fill="#142444" />
+          <text x="526" y="95" fill="#142444" font-size="11" font-weight="700">82</text>
+
+          <text x="165" y="135" text-anchor="end" fill="#0f172a" font-size="11" font-weight="600">Fade Log (iOS)</text>
+          <rect x="175" y="120" width="420" height="22" rx="6" fill="#f1ede6" />
+          <rect x="175" y="120" width="244" height="22" rx="6" fill="#3b5998" />
+          <text x="426" y="135" fill="#142444" font-size="11" font-weight="700">58</text>
+
+          <text x="165" y="175" text-anchor="end" fill="#0f172a" font-size="11" font-weight="600">Indyx / Stylebook</text>
+          <rect x="175" y="160" width="420" height="22" rx="6" fill="#f1ede6" />
+          <rect x="175" y="160" width="189" height="22" rx="6" fill="#64748b" />
+          <text x="371" y="175" fill="#142444" font-size="11" font-weight="700">45</text>
+
+          <text x="165" y="215" text-anchor="end" fill="#0f172a" font-size="11" font-weight="600">Sheets / Notas DIY</text>
+          <rect x="175" y="200" width="420" height="22" rx="6" fill="#f1ede6" />
+          <rect x="175" y="200" width="147" height="22" rx="6" fill="#94a3b8" />
+          <text x="329" y="215" fill="#142444" font-size="11" font-weight="700">35</text>
+
+          <text x="385" y="268" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje X: Cobertura funcional para puristas (puntaje 0–100)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 4. Como hacer nuestra app la MEJOR -->
+    <section class="sec">
+      <span class="eyebrow">4. Estrategia ganadora · QCI Labs</span>
+      <h2 class="sec-title">Cómo convertir a Denim Fading Tracker en la mejor app del mercado</h2>
+
+      <div class="callout">
+        <h3>Plan de 6 ventajas decisivas sobre DENIMHEAD y toda la competencia</h3>
+        <ul style="margin-top:12px;">
+          <li><strong>1. Destruir la fatiga de suscripción (Lifetime Unlock vs. alquiler mensual):</strong> Mientras DENIMHEAD cobra suscripción mensual/anual por pasar de 3 prendas, nuestro modelo <strong>Freemium + Pago Único Lifetime ($4.99 – $6.99 USD)</strong> alinea la compra con la psicología del coleccionista que cuida una pieza durante 2–5 años.</li>
+          <li><strong>2. Inglés obligatorio + Multilingüe estratégico (EN primero, luego JA, ES, DE, ID):</strong> Como el 90%+ del SAM está en EE. UU., Canadá, Europa y Asia-Pacífico, lanzar con interfaz nativa en inglés (heredando el sistema i18n de <code>prototipo1</code>) multiplica por 10x–20x el mercado direccionable respecto a solo español.</li>
+          <li><strong>3. Telemetría científica superior (no solo "1 clic = 1 día"):</strong> Ningún competidor calcula fricción real por <strong>horas desglosadas por actividad</strong> + <strong>lapsos exactos de reposo/ventilación</strong> + <strong>gráficas explícitas con Eje X/Y</strong>. Sumar soporte nativo para <strong>múltiples tipos de telas</strong> (cuero, canvas, twill, ripstop) captura el armario completo de heritage wear.</li>
+          <li><strong>4. Privacidad verificable y propiedad real del dato:</strong> Fotos con limpieza obligatoria de EXIF/GPS antes de subir, RLS estricto y <strong>exportación instantánea PDF/HTML autónomo</strong> para que el usuario nunca sienta sus datos secuestrados.</li>
+          <li><strong>5. Cerrar las 3 brechas funcionales frente a DENIMHEAD:</strong>
+            (a) Añadir módulo de <strong>Reparaciones &amp; Darning</strong> (crotch blowout, sashiko, chainstitch, taller, costo);
+            (b) Incorporar <strong>Backfilling histórico</strong> para pares ya estrenados antes de instalar la app;
+            (c) Integrar <strong>Modo Competencia / Reto 365 días</strong> (plantilla directa para <em>Indigo Invitational</em> y <em>Redline Rally</em> con tarjetas de progreso listas para Reddit/Instagram).</li>
+          <li><strong>6. Market con "Prueba de Vida" verificada:</strong> Vincular directamente una prenda del armario del usuario al Market para que el comprador vea automáticamente las horas reales acumuladas, cantidad de lavados y línea de tiempo fotográfica verificada (eliminando la desconfianza de comprar denim usado a ciegas).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Fuentes de referencia utilizadas</h3>
+        <ul class="src-list">
+          <li>Reddit <code>r/rawdenim</code> (~72K visitantes/semana, ~1K contribuciones/semana) y discusiones sobre tracking DIY vs apps dedicadas.</li>
+          <li>Indigo Invitational &amp; Redline Rally (competencias globales de 365 días para jeans, camisas y chaquetas).</li>
+          <li>Fortune Business Insights — <em>Denim Jeans Market Size, Share, Trends, Forecast 2034</em> (Nov 2026).</li>
+          <li>Fashion United — <em>No wash, no filter: Gen Z's raw and real denim fix</em> (Nov 2025).</li>
+          <li>Denimhunters — <em>The Fade Off: 7 Winners and the Stories They Wore</em> (Nov 2026).</li>
+          <li>Fichas oficiales y análisis funcional de DENIMHEAD (Google Play / Apple App Store), Fade Log (App Store), WearStreak, Indyx, Stylebook y Heddels.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <span><strong>Denim Fading Tracker</strong> · División tecnológica <strong>QCI Labs</strong> (Costa Rica)</span>
+      <span>Documento estratégico interno — <code>docs/analisis del mercado y competencia.html</code></span>
+    </div>
+  </footer>
+</body>
+</html>

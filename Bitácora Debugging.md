@@ -24,6 +24,7 @@
 | 16 | 2026-11-28 | Cambio oficial de nombre de producto a **Denim Fading Tracker** y división tecnológica a **QCI Labs** | Ajuste de nomenclatura de producto y división solicitado por el usuario | Reemplazo global en `index.html`, `src/**`, `package.json`, `capacitor.config.ts`, migración SQL, `README.md`, `PLAN_DE_ACCION.md` y `docs/**` | `tsc --noEmit` + `vm.Script` OK | cerrado |
 | 17 | 2026-11-28 | Textos secundarios confusos en botones de reposo y copias limitadas a "mezclilla" en Hero y Market | Las descripciones bajo `Guindado / colgado`, `Doblado 3-Fold` y `Enrollado` generaban confusión; además la app soporta múltiples tipos de tela | Eliminación de subtítulos en botones de reposo (`index.html`, `wear-event-form.tsx`) y ampliación de textos a `"mezclilla y otros tipos de telas"` (`index.html`, `page.tsx`, `market/page.tsx`) | `tsc --noEmit` + `vm.Script` OK | cerrado |
 | 18 | 2026-11-28 | Faltaban en `prototipo2` los gráficos de telemetría, evolución fotográfica y exportación presentes en `prototipo1` | No se habían migrado todavía desde `prototipo1`; además las gráficas requerían nombres explícitos en ejes X e Y | Creación de `src/lib/photos.ts` (limpieza EXIF/GPS vía canvas + bucket privado/signed URLs), `src/lib/telemetry.ts`, `src/components/report/telemetry-charts.tsx` (ejes X/Y explícitos en las 3 gráficas), `src/components/report/fade-evolution-gallery.tsx`, `src/components/shared/photo-picker.tsx` y `src/lib/export-report.ts`; integración en formularios, `/report` e `index.html` | `tsc --noEmit`, `next build` y `vm.Script` OK | cerrado |
+| 19 | 2026-11-28 | Faltaba la vista de Guía de Uso en la app y el análisis HTML de mercado/competencia frente a DENIMHEAD y otras apps | La Guía de Uso de `prototipo1` no se había portado a `prototipo2` y se requería estudio de mercado/competencia con TAM/SAM/SOM | Creación de `/guide` (`src/app/guide/page.tsx`) + enlace en Navbar/Footer y pestaña `Guía` en `index.html`; creación de `docs/analisis del mercado y competencia.html` con investigación web (DENIMHEAD, Fade Log, WearStreak, Indyx, Stylebook, DIY), embudo TAM/SAM/SOM, gráfica comparativa con ejes X/Y y plan de 6 ventajas competitivas | `tsc --noEmit`, `next build` (11/11 rutas) y `vm.Script` OK | cerrado |
 
 ---
 
@@ -219,4 +220,14 @@
 - Comparativa de evolución lado a lado (Inicial vs. Más reciente), Galería cronológica y Visor Lightbox en pantalla completa (`src/components/report/fade-evolution-gallery.tsx` e `index.html`).
 - Exportación a PDF (`@media print` + `window.print()`) y HTML autónomo descargable (`src/lib/export-report.ts` e `index.html`).
 **Validación:** `vm.Script` (`index.html JS OK`), `npm run type-check` (0 errores) y `npm run build` (10/10 rutas OK).
+**Estado:** cerrado.
+
+### 19 — 2026-11-28 — Guía de Uso integrada y Análisis del Mercado y Competencia HTML
+
+**Síntoma:** No había vista de Guía de Uso en `prototipo2` y faltaba el documento estratégico HTML comparando nuestra app contra DENIMHEAD y competidores.
+**Causa raíz:** La pestaña `tab-guia` de `prototipo1` no se había portado al rediseño online ni se había consolidado la investigación de mercado en `docs/`.
+**Fix aplicado:**
+- Creada la vista `/guide` (`src/app/guide/page.tsx`) y agregada a `Navbar` y `Footer`; agregada la pestaña `Guía` (`viewGuide()`) en `index.html` explicando RLS/EXIF, rotación, multi-actividad, lapsos de almacenamiento, timelines separados, gráficas con ejes X/Y, comparativa fotográfica y Market.
+- Creado `docs/analisis del mercado y competencia.html` con investigación web actualizada sobre DENIMHEAD (cap 3 prendas free, suscripción Veteran/Legend), Fade Log (solo iOS), WearStreak, Indyx/Stylebook/Worn y métodos DIY, embudo TAM (1.5–3M) / SAM (150K–400K) / SOM (15K–50K), fuentes macro (Fortune Business Insights, r/rawdenim, Indigo Invitational, Redline Rally, Fashion United), gráfica comparativa con ejes X/Y y plan de 6 ventajas competitivas.
+**Validación:** `vm.Script`, `npm run type-check` y `npm run build` (11/11 rutas) exitosos.
 **Estado:** cerrado.

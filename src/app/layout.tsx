@@ -38,6 +38,9 @@ export default function RootLayout({
               </div>
             </div>
             <div className="flex items-center gap-5">
+              <a href="/guide" className="hover:text-foreground transition-colors">
+                Guía de Uso
+              </a>
               <a href="/privacy" className="hover:text-foreground transition-colors">
                 Política de Privacidad
               </a>

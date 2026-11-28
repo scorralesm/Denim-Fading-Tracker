@@ -662,6 +662,7 @@
         <button class="nav-btn" data-route="garments" onclick="navigate('garments')">Mis Prendas</button>
         <button class="nav-btn" data-route="report" onclick="navigate('report')">Bitácora &amp; Fade</button>
         <button class="nav-btn" data-route="market" onclick="navigate('market')">Market</button>
+        <button class="nav-btn" data-route="guide" onclick="navigate('guide')">Guía</button>
         <button class="nav-btn" data-route="privacy" onclick="navigate('privacy')">Privacidad</button>
       </nav>
 
@@ -683,6 +684,7 @@
         </div>
       </div>
       <div style="display:flex;gap:18px;">
+        <a href="#guide" onclick="navigate('guide');return false;">Guía de Uso</a>
         <a href="#privacy" onclick="navigate('privacy');return false;">Política de Privacidad</a>
         <a href="#garments" onclick="navigate('garments');return false;">Mis Prendas</a>
         <a href="#market" onclick="navigate('market');return false;">Market</a>
@@ -1173,6 +1175,7 @@
       else if (state.route === "report") root.innerHTML = viewReport();
       else if (state.route === "market") root.innerHTML = viewMarket();
       else if (state.route === "market-detail") root.innerHTML = viewMarketDetail();
+      else if (state.route === "guide") root.innerHTML = viewGuide();
       else if (state.route === "privacy") root.innerHTML = viewPrivacy();
       else if (state.route === "login") root.innerHTML = viewLogin();
       else if (state.route === "register") root.innerHTML = viewRegister();
@@ -2627,7 +2630,87 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
       `;
     }
 
-    // ==================== PRIVACY & AUTH ====================
+    // ==================== GUIDE, PRIVACY & AUTH ====================
+
+    function viewGuide() {
+      const blocks = [
+        [
+          "1. Arquitectura Online, Privacidad y Cero Metadatos GPS",
+          [
+            "En modo online (Supabase), tus prendas, posturas y lavados están aislados por Row-Level Security (RLS) vinculados únicamente a tu cuenta.",
+            "Todas las fotos pasan por un lienzo local (<canvas>) antes de guardarse o subirse, eliminando automáticamente metadatos EXIF, cámara y coordenadas GPS.",
+            "En este index.html local todo se guarda en el almacenamiento de tu navegador sin servidores externos."
+          ]
+        ],
+        [
+          "2. Gestión de Prendas, Telas y Rotación",
+          [
+            "Soporta jeans, chaquetas (denim, cuero, canvas, otro), camisas de mezclilla y otros tipos de telas.",
+            "Activa: la prenda en rotación actual. En pausa: prendas descansando. Archivada: piezas jubiladas que conservan su historial.",
+            "Usá Editar en cualquier tarjeta para ajustar peso (oz o g/m²), tallas o foto inicial sin perder registros."
+          ]
+        ],
+        [
+          "3. Posturas Diarias y Desglose Multi-Actividad",
+          [
+            "Sumá varios tramos de actividad en el mismo día (Oficina, Bici, Moto, Senderismo, Taller) en horas y minutos reales.",
+            "Elegí el reposo al quitarte la prenda: Guindado / colgado, Doblado 3-Fold o Enrollado, más ventilador opcional."
+          ]
+        ],
+        [
+          "4. ¿Cómo se Calculan los Lapsos de Almacenamiento?",
+          [
+            "Cada evento guarda el modo de reposo elegido; ese modo rige continuamente hasta la fecha del siguiente evento (postura o lavado).",
+            "El último evento del historial queda abierto acumulando días automáticamente hasta hoy."
+          ]
+        ],
+        [
+          "5. Timelines Separados de Lavados y Cuidados",
+          [
+            "Los remojos (soaking), lavados en tina, lavadora delicado, trapo húmedo/seco y cepillado tienen su propio timeline independiente.",
+            "Así tus lavados nunca quedan enterrados entre cientos de posturas diarias."
+          ]
+        ],
+        [
+          "6. Gráficas con Ejes Explícitos, Evolución y Exportación",
+          [
+            "Las 3 gráficas SVG muestran explícitamente las variables y unidades del Eje X y Eje Y.",
+            "Comparativa lado a lado (Estado inicial vs. Más reciente), Galería con Visor Lightbox y exportación a PDF o HTML descargable."
+          ]
+        ]
+      ];
+
+      return `
+        <section class="section">
+          <div class="container" style="max-width:980px;">
+            <div class="page-header">
+              <div>
+                <span class="eyebrow">Manual de Campo · QCI Labs</span>
+                <h1 class="page-title">Guía de Uso — Denim Fading Tracker</h1>
+                <p style="font-size:0.88rem;color:var(--muted-fg);margin-top:4px;">
+                  Todo lo que necesitás para documentar tus prendas de mezclilla y otros tipos de telas con precisión técnica.
+                </p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="navigate('garments')">Ir a Mis Prendas</button>
+                <button class="btn btn-copper btn-sm" onclick="navigate('report')">Ir a Bitácora &amp; Fade</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              ${blocks.map(([title, pts]) => `
+                <div class="card selvedge-edge" style="padding:22px;">
+                  <h2 style="font-size:1.05rem;margin-bottom:10px;">${title}</h2>
+                  <ul style="padding-left:18px;display:grid;gap:7px;font-size:0.86rem;color:var(--muted-fg);">
+                    ${pts.map((p) => `<li>${p}</li>`).join("")}
+                  </ul>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
 
     function viewPrivacy() {
       return `

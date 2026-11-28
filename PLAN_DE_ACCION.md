@@ -19,7 +19,7 @@
 | Boots / patina tracking | **Opción B elegida**: app/módulo aparte para monetizar separado. No se integra en esta app (evita recarga y dos nichos distintos). |
 | Monetización | Google Play Store (Android) + Mac App Store (iOS). Instalable gratuito visible en tienda; redirige al registro en línea. Compra Pro/Lifetime vía Play Billing / StoreKit, sincronizada a Supabase. |
 | Sociedad anónima | **Constitución confirmada** (QCI Labs, Costa Rica, Ley N° 3284). Base legal: `https://github.com/syntax-hq/ConformacionSA` (hoja de ruta, plan de negocios, plan sociedad y desarrollo). La cuenta de desarrollador de Google Play / Apple y los contratos de Supabase/Vercel están a nombre de la S.A. |
-| Memoria | Archivos `.md` locales + **Engram** (memoria persistente, ids 112-114, 129-131) y **Bitácora Debugging.md** en paralelo. |
+| Memoria | Archivos `.md` locales + **Engram** (memoria persistente, ids 112-114, 129-133) y **Bitácora Debugging.md** en paralelo. Documento de mercado en `docs/analisis del mercado y competencia.html`. |
 
 ---
 
@@ -45,7 +45,7 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 | F2 | Migración SQL `001_initial.sql` con RLS en Supabase | ✅ Hecho | `supabase/migrations/001_initial.sql` |
 | F3 | Pantalla de login / registro con Supabase Auth | ✅ Hecho (modo dev) | `src/app/login/page.tsx`, `src/app/register/page.tsx` |
 | F4 | Ficha de prenda (alta, edición, listado) con combobox de marcas | ✅ Hecho (modo dev) | `src/components/garments/` |
-| F5 | Registro de uso (posturas), cuidado/lavado, reportería (gráficos con ejes X/Y explícitos, evolución fotográfica sin EXIF, comparativa, galería, lapsos y exportación PDF/HTML) | ✅ Hecho (modo dev + `index.html`) | `src/app/report/page.tsx`, `src/components/report/`, `src/lib/telemetry.ts`, `src/lib/photos.ts`, `index.html` |
+| F5 | Registro de uso (posturas), cuidado/lavado, reportería (gráficos con ejes X/Y explícitos, evolución fotográfica sin EXIF, comparativa, galería, lapsos, exportación PDF/HTML y Guía de Uso) | ✅ Hecho (modo dev + `index.html`) | `src/app/report/page.tsx`, `src/app/guide/page.tsx`, `src/components/report/`, `src/lib/telemetry.ts`, `src/lib/photos.ts`, `index.html` |
 | F6 | Market / Comunidad de prendas | ✅ Hecho (modo dev) | `src/components/market/` |
 | F7 | Capacitor: Android + iOS, Play Billing / StoreKit | ⏳ Pendiente | `android/`, `ios/` |
 | F8 | Política de privacidad + Data Safety para Google Play | ✅ Hecho | `docs/POLITICA_PRIVACIDAD.md`, `docs/DATA_SAFETY.md` |
