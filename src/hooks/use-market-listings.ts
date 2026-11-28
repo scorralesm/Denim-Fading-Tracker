@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { DEV_DB_EVENT } from "@/lib/supabase/dev-client";
 import type { Database } from "@/types/database";
 
 type MarketListing = Database["public"]["Tables"]["market_listings"]["Row"];
@@ -25,7 +26,7 @@ export function useMarketListings() {
       setError(err.message);
       setListings([]);
     } else {
-      setListings(data ?? []);
+      setListings(((data as MarketListing[]) ?? []).filter(Boolean));
       setError(null);
     }
     setLoading(false);
@@ -33,6 +34,16 @@ export function useMarketListings() {
 
   useEffect(() => {
     fetchListings();
+
+    const handleDbChange = (e: Event) => {
+      const table = (e as CustomEvent<{ table?: string }>).detail?.table;
+      if (!table || table === "market_listings") {
+        void fetchListings();
+      }
+    };
+
+    window.addEventListener(DEV_DB_EVENT, handleDbChange);
+    return () => window.removeEventListener(DEV_DB_EVENT, handleDbChange);
   }, [fetchListings]);
 
   const createListing = useCallback(async (listing: MarketListingInsert) => {
@@ -42,8 +53,10 @@ export function useMarketListings() {
       .select()
       .single();
     if (err) return { error: err };
-    setListings((prev) => [data!, ...prev]);
-    return { data, error: null };
+    if (data) {
+      setListings((prev) => [data as MarketListing, ...prev.filter((l) => l.id !== (data as MarketListing).id)]);
+    }
+    return { data: data as MarketListing, error: null };
   }, [supabase]);
 
   const updateListing = useCallback(
@@ -55,8 +68,10 @@ export function useMarketListings() {
         .select()
         .single();
       if (err) return { error: err };
-      setListings((prev) => prev.map((l) => (l.id === id ? data! : l)));
-      return { data, error: null };
+      if (data) {
+        setListings((prev) => prev.map((l) => (l.id === id ? (data as MarketListing) : l)));
+      }
+      return { data: data as MarketListing, error: null };
     },
     [supabase]
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import { useGarments } from "@/hooks/use-garments";
 import { garmentSchema } from "@/lib/validations/garment";
 import { z } from "zod";
@@ -23,16 +24,23 @@ const INITIAL_VALUES: z.infer<typeof garmentSchema> = {
   modelo: undefined,
   color: undefined,
   fecha_inicio: new Date().toISOString().slice(0, 10),
-  tipo_mezclilla: undefined,
-  gramaje_valor: undefined,
-  gramaje_unidad: "g",
-  selvedge: false,
-  bragueta: undefined,
+  tipo_mezclilla: "RAW",
+  gramaje_valor: 15,
+  gramaje_unidad: "oz",
+  selvedge: true,
+  bragueta: "buttonfly",
   pre_lavado: false,
   talla_cintura: undefined,
   talla_largo: undefined,
   estado: "activo",
 };
+
+function mapTipoToBrandCategory(tipo: string): "denim" | "jacket" | "denim_shirt" | "otro" {
+  if (tipo === "pantalon") return "denim";
+  if (tipo === "jacket") return "jacket";
+  if (tipo === "denim_shirt") return "denim_shirt";
+  return "otro";
+}
 
 export function GarmentForm({
   mode = "create",
@@ -40,27 +48,50 @@ export function GarmentForm({
   onSave,
   onCancel,
 }: GarmentFormProps) {
-  const { createGarment, updateGarment, brands, fetchBrands, loading: brandsLoading } =
-    useGarments();
+  const { user } = useAuth();
+  const { garments, createGarment, updateGarment, brands } = useGarments();
   const [values, setValues] = useState<z.infer<typeof garmentSchema>>(INITIAL_VALUES);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [showCustomBrand, setShowCustomBrand] = useState(false);
-  const [brandCategoria, setBrandCategoria] = useState<string | undefined>();
 
   const isEdit = mode === "edit";
 
-  // Cargar prenda si es edición
   useEffect(() => {
     if (isEdit && garmentId) {
-      // En una versión real se cargaría por ID; aquí se deja vacío para crear
-      setValues({ ...INITIAL_VALUES, fecha_inicio: new Date().toISOString().slice(0, 10) });
+      const target = garments.find((g) => g.id === garmentId);
+      if (target) {
+        const isCustom = Boolean(target.marca_otra);
+        setShowCustomBrand(isCustom);
+        setValues({
+          tipo: target.tipo,
+          subtipo_jacket: target.subtipo_jacket ?? undefined,
+          marca: isCustom ? "otra" : target.marca ?? "",
+          marca_otra: target.marca_otra ?? undefined,
+          modelo: target.modelo ?? undefined,
+          color: target.color ?? undefined,
+          fecha_inicio: target.fecha_inicio,
+          tipo_mezclilla: target.tipo_mezclilla ?? undefined,
+          gramaje_valor: target.gramaje_valor ?? undefined,
+          gramaje_unidad: target.gramaje_unidad ?? "oz",
+          selvedge: target.selvedge,
+          bragueta: target.bragueta ?? undefined,
+          pre_lavado: target.pre_lavado,
+          talla_cintura: target.talla_cintura ?? undefined,
+          talla_largo: target.talla_largo ?? undefined,
+          estado: target.estado,
+        });
+      }
     }
-  }, [isEdit, garmentId]);
+  }, [isEdit, garmentId, garments]);
 
-  // Filtrar marcas por categoría del tipo de prenda
+  const targetCategory = mapTipoToBrandCategory(values.tipo);
   const filteredBrands = brands.filter(
-    (b) => !brandCategoria || b.categoria === brandCategoria
+    (b) => b.categoria === targetCategory || b.categoria === "denim"
+  );
+  // Deduplicate by brand name while preserving order
+  const uniqueBrands = Array.from(
+    new Map(filteredBrands.map((b) => [b.nombre, b])).values()
   );
 
   const handleChange = useCallback(
@@ -72,11 +103,6 @@ export function GarmentForm({
           delete next[field];
           return next;
         });
-      }
-
-      // Sincronizar categoría de marca para filtrar combobox
-      if (field === "tipo") {
-        setBrandCategoria(value as string);
       }
     },
     [errors]
@@ -94,15 +120,32 @@ export function GarmentForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      garmentSchema.parse(values);
+      const parsed = garmentSchema.parse(values);
+      if (parsed.marca === "otra" && !parsed.marca_otra?.trim()) {
+        setErrors({ marca_otra: "Escribe el nombre de la marca personalizada." });
+        return;
+      }
+
       setErrors({});
       setSubmitting(true);
 
+      const resolvedBrand =
+        parsed.marca === "otra" ? parsed.marca_otra?.trim() || "Otra" : parsed.marca;
+
+      const payload = {
+        ...parsed,
+        marca: resolvedBrand,
+        marca_otra: parsed.marca === "otra" ? parsed.marca_otra?.trim() ?? null : null,
+      };
+
       if (isEdit && garmentId) {
-        const { error } = await updateGarment(garmentId, values);
+        const { error } = await updateGarment(garmentId, payload);
         if (error) throw error;
       } else {
-        const { error } = await createGarment(values);
+        const { error } = await createGarment({
+          ...payload,
+          user_id: user?.id ?? "dev-user-001",
+        });
         if (error) throw error;
       }
 
@@ -110,9 +153,9 @@ export function GarmentForm({
     } catch (err: unknown) {
       if (err instanceof z.ZodError) {
         const fieldErrors: Record<string, string> = {};
-        err.errors.forEach((e) => {
-          const path = e.path.join(".");
-          fieldErrors[path] = e.message;
+        err.errors.forEach((issue) => {
+          const path = issue.path.join(".");
+          fieldErrors[path] = issue.message;
         });
         setErrors(fieldErrors);
       } else {
@@ -124,129 +167,162 @@ export function GarmentForm({
   };
 
   const tipoOptions = [
-    { value: "pantalon", label: "Pantalón (jean / mezclilla)" },
-    { value: "jacket", label: "Jacket / Chaqueta" },
-    { value: "denim_shirt", label: "Camisa de mezclilla" },
-    { value: "otro", label: "Otro tejido" },
+    { value: "pantalon", label: "Pantalón / Jeans", sub: "Selvedge, raw, corte clásico" },
+    { value: "jacket", label: "Jacket / Chaqueta", sub: "Type I/II/III, cuero o canvas" },
+    { value: "denim_shirt", label: "Denim Shirt", sub: "Western, workshirt, chambray" },
+    { value: "otro", label: "Otra Prenda", sub: "Overalls, chaleco, pesado" },
   ];
 
-  const isDenim = values.tipo === "pantalon" || values.tipo === "denim_shirt";
+  const isDenim = values.tipo === "pantalon" || values.tipo === "denim_shirt" || values.tipo === "jacket";
   const isJacket = values.tipo === "jacket";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 max-w-2xl">
-      <h2 className="text-xl font-bold">
-        {isEdit ? "Editar prenda" : "Nueva prenda"}
-      </h2>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="flex items-center justify-between border-b border-border pb-4">
+        <div>
+          <h2 className="font-serif text-xl font-bold">
+            {isEdit ? "Editar ficha de prenda" : "Registrar nueva prenda"}
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Especificaciones técnicas para seguimiento preciso de desgaste.
+          </p>
+        </div>
+      </div>
 
       {/* Tipo de prenda */}
       <div className="space-y-2">
-        <label className="block text-sm font-medium">Tipo de prenda</label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <label className="block text-sm font-medium">Categoría de prenda</label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {tipoOptions.map((opt) => (
             <button
               key={opt.value}
               type="button"
               onClick={() => handleChange("tipo", opt.value)}
               className={cn(
-                "flex flex-col items-center p-3 rounded-lg border transition-colors",
+                "flex flex-col items-start p-3.5 rounded-xl border text-left transition-all",
                 values.tipo === opt.value
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-input text-muted-foreground hover:bg-muted"
+                  ? "border-primary bg-primary/5 ring-1 ring-primary text-foreground"
+                  : "border-border bg-background text-muted-foreground hover:bg-secondary/50"
               )}
             >
-              <span className="text-sm font-medium">{opt.label}</span>
+              <span className="text-sm font-semibold text-foreground">{opt.label}</span>
+              <span className="text-xs text-muted-foreground">{opt.sub}</span>
             </button>
           ))}
         </div>
-        <input type="hidden" name="tipo" defaultValue={values.tipo} />
       </div>
 
-      {/* Fecha de inicio */}
-      <div className="space-y-2">
-        <label className="block text-sm font-medium">Fecha de inicio</label>
-        <input
-          type="date"
-          required
-          value={values.fecha_inicio}
-          onChange={(e) => handleChange("fecha_inicio", e.target.value)}
-          className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        />
-      </div>
+      {/* Marca + Modelo + Fecha */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium">Marca</label>
+          <select
+            required
+            value={values.marca}
+            onChange={handleBrandChange}
+            className="input-field"
+          >
+            <option value="">Seleccionar casa / marca…</option>
+            {uniqueBrands.map((b) => (
+              <option key={b.id} value={b.nombre}>
+                {b.nombre} {b.pais_origen ? `(${b.pais_origen})` : ""}
+              </option>
+            ))}
+            <option value="otra">Otra / Marca artesanal…</option>
+          </select>
+          {errors.marca && <p className="text-xs text-destructive">{errors.marca}</p>}
+        </div>
 
-      {/* Marca */}
-      <div className="space-y-2">
-        <label className="block text-sm font-medium">Marca</label>
-        <select
-          required
-          value={values.marca}
-          onChange={handleBrandChange}
-          className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        >
-          <option value="">Seleccionar marca…</option>
-          {filteredBrands.map((b) => (
-            <option key={b.id} value={b.nombre}>
-              {b.nombre}
-            </option>
-          ))}
-          <option value="otra">Otra / Personalizada</option>
-        </select>
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium">Fecha de estreno / inicio</label>
+          <input
+            type="date"
+            required
+            value={values.fecha_inicio}
+            onChange={(e) => handleChange("fecha_inicio", e.target.value)}
+            className="input-field"
+          />
+        </div>
       </div>
 
       {showCustomBrand && (
-        <div className="space-y-2">
-          <label className="block text-sm font-medium">Nombre de la marca</label>
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium">Nombre de la marca personalizada</label>
           <input
             required
             value={values.marca_otra ?? ""}
-            onChange={(e) =>
-              handleChange("marca_otra", e.target.value || undefined)
-            }
-            placeholder="Ej. Mi marca personalizada"
-            className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            onChange={(e) => handleChange("marca_otra", e.target.value || undefined)}
+            placeholder="Ej. Companion Denim, Soso Brothers…"
+            className="input-field"
           />
+          {errors.marca_otra && (
+            <p className="text-xs text-destructive">{errors.marca_otra}</p>
+          )}
         </div>
       )}
 
-      {/* Campos denim (pantalón y camisa) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium">Modelo / Corte</label>
+          <input
+            value={values.modelo ?? ""}
+            onChange={(e) => handleChange("modelo", e.target.value || undefined)}
+            placeholder="Ej. IH-634S, XX-019, 1955 501…"
+            className="input-field"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-sm font-medium">Tinte / Color</label>
+          <input
+            value={values.color ?? ""}
+            onChange={(e) => handleChange("color", e.target.value || undefined)}
+            placeholder="Ej. Índigo x Índigo, Kakishibu, Sulfuro negro…"
+            className="input-field"
+          />
+        </div>
+      </div>
+
+      {/* Campos técnicos de tejido */}
       {isDenim && (
-        <fieldset className="border border-input rounded-lg p-4 space-y-4">
-          <legend className="text-sm font-bold px-2">Campos de mezclilla</legend>
+        <fieldset className="rounded-xl border border-border bg-secondary/25 p-4 space-y-4">
+          <legend className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-2">
+            Especificaciones de Tejido
+          </legend>
 
-          <div className="space-y-2">
-            <label className="block text-sm font-medium">Tipo de mezclilla</label>
-            <div className="flex gap-3">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="tipo_mezclilla"
-                  value="RAW"
-                  checked={values.tipo_mezclilla === "RAW"}
-                  onChange={() => handleChange("tipo_mezclilla", "RAW")}
-                />
-                RAW
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Estado del tejido
               </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="tipo_mezclilla"
-                  value="No RAW"
-                  checked={values.tipo_mezclilla === "No RAW"}
-                  onChange={() => handleChange("tipo_mezclilla", "No RAW")}
-                />
-                No RAW
-              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {(["RAW", "No RAW"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => handleChange("tipo_mezclilla", t)}
+                    className={cn(
+                      "py-2 px-3 rounded-lg border text-xs font-semibold transition-colors",
+                      values.tipo_mezclilla === t
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background border-input text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="block text-sm font-medium">Gramaje</label>
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Gramaje / Peso
+              </label>
               <div className="flex gap-2">
                 <input
                   type="number"
-                  min="0"
-                  step="1"
+                  min="1"
+                  step="0.5"
+                  placeholder="21"
                   value={values.gramaje_valor ?? ""}
                   onChange={(e) =>
                     handleChange(
@@ -254,167 +330,148 @@ export function GarmentForm({
                       e.target.value ? Number(e.target.value) : undefined
                     )
                   }
-                  className="flex-1 rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  className="input-field flex-1"
                 />
                 <select
-                  value={values.gramaje_unidad}
-                  onChange={(e) =>
-                    handleChange("gramaje_unidad", e.target.value)
-                  }
-                  className="rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                  value={values.gramaje_unidad ?? "oz"}
+                  onChange={(e) => handleChange("gramaje_unidad", e.target.value)}
+                  className="input-field !w-20"
                 >
-                  <option value="g">g</option>
                   <option value="oz">oz</option>
+                  <option value="g">g/m²</option>
                 </select>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-sm font-medium flex items-center gap-2">
+            <div className="flex flex-wrap gap-4 pb-2">
+              <label className="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
                 <input
                   type="checkbox"
                   checked={values.selvedge ?? false}
                   onChange={() => handleChange("selvedge", !values.selvedge)}
+                  className="h-4 w-4 rounded border-input accent-primary"
                 />
-                Selvedge
+                Orillo Selvedge
+              </label>
+              <label className="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={values.pre_lavado ?? false}
+                  onChange={() => handleChange("pre_lavado", !values.pre_lavado)}
+                  className="h-4 w-4 rounded border-input accent-primary"
+                />
+                Sanforizado / One-wash
               </label>
             </div>
           </div>
         </fieldset>
       )}
 
-      {/* Campos jacket */}
       {isJacket && (
-        <fieldset className="border border-input rounded-lg p-4 space-y-4">
-          <legend className="text-sm font-bold px-2">Campos de chaqueta</legend>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-medium">Subtipo</label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium">Material de chaqueta</label>
             <select
               value={values.subtipo_jacket ?? ""}
-              onChange={(e) =>
-                handleChange(
-                  "subtipo_jacket",
-                  e.target.value || undefined
-                )
-              }
-              className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              onChange={(e) => handleChange("subtipo_jacket", e.target.value || undefined)}
+              className="input-field"
             >
               <option value="">Seleccionar…</option>
-              <option value="denim">Denim</option>
-              <option value="cuero">Cuero</option>
-              <option value="canvas">Canvas</option>
+              <option value="denim">Mezclilla / Denim</option>
+              <option value="cuero">Cuero / Horsehide</option>
+              <option value="canvas">Canvas encerado / Duck</option>
               <option value="otro">Otro</option>
             </select>
           </div>
 
-          <div className="space-y-2">
-            <label className="block text-sm font-medium">Cierre</label>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium">Cierre frontal</label>
             <select
               value={values.bragueta ?? ""}
-              onChange={(e) =>
-                handleChange("bragueta", e.target.value || undefined)
-              }
-              className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              onChange={(e) => handleChange("bragueta", e.target.value || undefined)}
+              className="input-field"
             >
               <option value="">Seleccionar…</option>
-              <option value="buttonfly">Broches (buttonfly)</option>
-              <option value="zipper">Cremallera (zipper)</option>
+              <option value="buttonfly">Botones metálicos / Shanks</option>
+              <option value="zipper">Cremallera / Zipper</option>
             </select>
           </div>
-        </fieldset>
+        </div>
       )}
 
-      {/* Tallas (solo pantalón) */}
       {values.tipo === "pantalon" && (
-        <fieldset className="border border-input rounded-lg p-4 space-y-4">
-          <legend className="text-sm font-bold px-2">Tallas</legend>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="block text-sm font-medium">Cintura (W)</label>
-              <select
-                value={values.talla_cintura ?? ""}
-                onChange={(e) =>
-                  handleChange("talla_cintura", e.target.value || undefined)
-                }
-                className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              >
-                <option value="">Seleccionar…</option>
-                {[26, 28, 30, 32, 34, 36, 38, 40, 42, 44].map((w) => (
-                  <option key={w} value={`W${w}`}>
-                    W{w}
-                  </option>
-                ))}
-                <option value="NS/NR">NS/NR</option>
-                <option value="Otra">Otra</option>
-              </select>
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium">Largo (L)</label>
-              <select
-                value={values.talla_largo ?? ""}
-                onChange={(e) =>
-                  handleChange("talla_largo", e.target.value || undefined)
-                }
-                className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              >
-                <option value="">Seleccionar…</option>
-                {[28, 30, 32, 34, 36, 38].map((l) => (
-                  <option key={l} value={`L${l}`}>
-                    L{l}
-                  </option>
-                ))}
-                <option value="NS/NR">NS/NR</option>
-                <option value="Otro">Otro</option>
-              </select>
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium">Cintura (Waist)</label>
+            <select
+              value={values.talla_cintura ?? ""}
+              onChange={(e) => handleChange("talla_cintura", e.target.value || undefined)}
+              className="input-field"
+            >
+              <option value="">Seleccionar…</option>
+              {[28, 29, 30, 31, 32, 33, 34, 36, 38, 40, 42].map((w) => (
+                <option key={w} value={`W${w}`}>
+                  W{w}
+                </option>
+              ))}
+            </select>
           </div>
-        </fieldset>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium">Largo (Inseam)</label>
+            <select
+              value={values.talla_largo ?? ""}
+              onChange={(e) => handleChange("talla_largo", e.target.value || undefined)}
+              className="input-field"
+            >
+              <option value="">Seleccionar…</option>
+              {[28, 30, 32, 34, 36, 38].map((l) => (
+                <option key={l} value={`L${l}`}>
+                  L{l}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium">Bragueta</label>
+            <select
+              value={values.bragueta ?? ""}
+              onChange={(e) => handleChange("bragueta", e.target.value || undefined)}
+              className="input-field"
+            >
+              <option value="">Seleccionar…</option>
+              <option value="buttonfly">Button-fly (Botones)</option>
+              <option value="zipper">Zipper-fly (Cremallera)</option>
+            </select>
+          </div>
+        </div>
       )}
-
-      {/* Otros campos comunes */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <label className="block text-sm font-medium">Modelo</label>
-          <input
-            value={values.modelo ?? ""}
-            onChange={(e) => handleChange("modelo", e.target.value || undefined)}
-            placeholder="Ej. 501, Trucker, Western…"
-            className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-        </div>
-        <div className="space-y-2">
-          <label className="block text-sm font-medium">Color</label>
-          <input
-            value={values.color ?? ""}
-            onChange={(e) => handleChange("color", e.target.value || undefined)}
-            placeholder="Ej. índigo oscuro, negro, camel…"
-            className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-        </div>
-      </div>
 
       {errors._form && (
-        <p className="text-sm text-destructive">{errors._form}</p>
+        <p className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2 text-sm text-destructive">
+          {errors._form}
+        </p>
       )}
 
-      <div className="flex gap-3 pt-4">
+      <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2 border-t border-border">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="btn-outline"
+          >
+            Cancelar
+          </button>
+        )}
         <button
           type="submit"
           disabled={submitting}
-          className={cn(
-            "flex-1 py-2 rounded-lg font-medium disabled:opacity-50",
-            submitting ? "bg-muted" : "bg-primary text-primary-foreground"
-          )}
+          className="btn-copper"
         >
-          {submitting ? "Guardando…" : "Guardar prenda"}
-        </button>
-        <button
-          type="button"
-          onClick={() => onCancel?.()}
-          className="flex-1 py-2 rounded-lg font-medium border border-input text-muted-foreground hover:bg-muted"
-        >
-          Cancelar
+          {submitting
+            ? "Guardando ficha…"
+            : isEdit
+            ? "Guardar cambios"
+            : "Guardar prenda en armario"}
         </button>
       </div>
     </form>

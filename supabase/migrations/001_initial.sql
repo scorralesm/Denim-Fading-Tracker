@@ -1,5 +1,5 @@
 -- Denim SA — Migración inicial (schema v1)
--- Sociedad anónima QCI Labs S.A.
+-- Sociedad anónima QCI S.A.
 -- Seguridad: RLS estricto en todas las tablas por user_id
 
 -- Enable UUID extension

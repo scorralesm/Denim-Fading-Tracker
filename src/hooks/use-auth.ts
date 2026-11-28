@@ -8,14 +8,14 @@ type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 const DEV_USER: Profile = {
   id: "dev-user-001",
-  email: "dev@local.dev",
-  nombre: "Usuario Dev",
+  email: "purista@qci.cr",
+  nombre: "Purista Selvedge (Modo Local)",
   plan: "pro",
-  pro_activated_at: new Date().toISOString(),
+  pro_activated_at: "2026-03-01T00:00:00Z",
   store_receipt_token: null,
-  mfa_enabled: false,
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
+  mfa_enabled: true,
+  created_at: "2026-03-01T00:00:00Z",
+  updated_at: "2026-03-01T00:00:00Z",
 };
 
 function hasSupabaseEnv() {
@@ -38,7 +38,6 @@ export function useAuth() {
       setLoading(false);
       return;
     }
-    // Modo desarrollo: si no hay Supabase real, usar usuario dev
     if (!hasSupabaseEnv()) {
       setUser(DEV_USER);
       setLoading(false);
@@ -59,19 +58,18 @@ export function useAuth() {
 
   useEffect(() => {
     if (!hasSupabaseEnv()) {
-      // Modo dev: autenticar inmediatamente como Usuario Dev, sin loading
       setUser(DEV_USER);
       setLoading(false);
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data }: { data: { session: { user?: { id: string } } | null } }) => {
       loadProfile(data.session?.user?.id ?? null);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    } = supabase.auth.onAuthStateChange((_event: string, session: { user?: { id: string } } | null) => {
       loadProfile(session?.user?.id ?? null);
     });
 
@@ -82,7 +80,11 @@ export function useAuth() {
 
   const signIn = async (email: string, password: string) => {
     if (!hasSupabaseEnv()) {
-      setUser(DEV_USER);
+      setUser({
+        ...DEV_USER,
+        email: email || DEV_USER.email,
+        nombre: email ? email.split("@")[0] : DEV_USER.nombre,
+      });
       return { error: null };
     }
     const { error } = await supabase.auth.signInWithPassword({
@@ -94,7 +96,11 @@ export function useAuth() {
 
   const signUp = async (email: string, password: string) => {
     if (!hasSupabaseEnv()) {
-      setUser(DEV_USER);
+      setUser({
+        ...DEV_USER,
+        email: email || DEV_USER.email,
+        nombre: email ? email.split("@")[0] : DEV_USER.nombre,
+      });
       return { error: null };
     }
     const { error } = await supabase.auth.signUp({

@@ -1,4 +1,4 @@
-import { createBrowserClient, isBrowser } from "@supabase/ssr";
+import { createBrowserClient } from "@supabase/ssr";
 import { createDevClient } from "./dev-client";
 
 function hasSupabaseEnv() {
@@ -8,13 +8,12 @@ function hasSupabaseEnv() {
   );
 }
 
-// Singleton para modo dev: evita recrear el cliente en cada render
-let _devClient: ReturnType<typeof createDevClient> | null = null;
+let _devClient: ReturnType<typeof createBrowserClient> | null = null;
 
-export function createClient() {
+export function createClient(): ReturnType<typeof createBrowserClient> {
   if (!hasSupabaseEnv()) {
     if (!_devClient) {
-      _devClient = createDevClient();
+      _devClient = createDevClient() as unknown as ReturnType<typeof createBrowserClient>;
     }
     return _devClient;
   }

@@ -1,6 +1,6 @@
 # Denim SA — Sistema Online de Seguimiento de Prendas
 
-> Sociedad anónima QCI Labs S.A.. App en línea con Supabase + Auth, Vercel, Capacitor (iOS/Android). Seguridad y autenticación top.
+> Sociedad anónima **QCI S.A.** (Sello de Calidad `public/images/q-logo.png` y logo corporativo `public/images/qci-logo.jpeg`). App en línea con Supabase + Auth, Vercel, Capacitor (iOS/Android). Seguridad y autenticación top.
 
 ## Estructura del proyecto
 

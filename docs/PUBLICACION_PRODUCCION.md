@@ -1,23 +1,23 @@
 # Publicación en Producción — Denim SA
 
-> Titular legal: **QCI Labs S.A.** (Sociedad Anónima, Costa Rica, Ley N° 3284)
+> Titular legal: **QCI S.A.** (Sociedad Anónima, Costa Rica, Ley N° 3284)
 > App: Denim SA — Seguimiento de prendas y market/comunidad
 
 ## 1. Titularidad legal
 
-Todas las cuentas de desarrollador, contratos y pagos están a nombre de **QCI Labs S.A.**:
-- Google Play Console: cuenta de organización QCI Labs S.A.
-- Apple App Store Connect: cuenta de desarrollador QCI Labs S.A. (futuro).
-- Supabase, Vercel: contratados por QCI Labs S.A.
+Todas las cuentas de desarrollador, contratos y pagos están a nombre de **QCI S.A.**:
+- Google Play Console: cuenta de organización QCI S.A.
+- Apple App Store Connect: cuenta de desarrollador QCI S.A. (futuro).
+- Supabase, Vercel: contratados por QCI S.A.
 
 ## 2. Google Play Store — Producción
 
 | Paso | Acción | Estado |
 |------|--------|--------|
-| 2.1 | Cuenta de desarrollador de organización verificada (QCI Labs S.A.) | ✅ F9 |
+| 2.1 | Cuenta de desarrollador de organización verificada (QCI S.A.) | ✅ F9 |
 | 2.2 | Perfil de pagos de comercio (merchant account) con cuenta bancaria de la S.A. | ✅ F9 |
 | 2.3 | Producto In-App `denim_sa_pro_lifetime` creado en Play Console (pago único, no consumible) | ✅ F9 |
-| 2.4 | AAB firmado con keystore de QCI Labs S.A. (`./gradlew bundleRelease`) | ⏳ Pendiente |
+| 2.4 | AAB firmado con keystore de QCI S.A. (`./gradlew bundleRelease`) | ⏳ Pendiente |
 | 2.5 | Subir AAB a Play Console > Versiones > Producción | ⏳ Pendiente |
 | 2.6 | Rellenar ficha de tienda: nombre, descripción, capturas, icono, categoría | ⏳ Pendiente |
 | 2.7 | Vincular Política de privacidad pública | ✅ F8 |
@@ -28,7 +28,7 @@ Todas las cuentas de desarrollador, contratos y pagos están a nombre de **QCI L
 
 | Paso | Acción | Estado |
 |------|--------|--------|
-| 3.1 | Cuenta de desarrollador de Apple a nombre de QCI Labs S.A. ($99 USD/año) | ⏳ Pendiente |
+| 3.1 | Cuenta de desarrollador de Apple a nombre de QCI S.A. ($99 USD/año) | ⏳ Pendiente |
 | 3.2 | App Store Connect: crear app Denim SA | ⏳ Pendiente |
 | 3.3 | Build de iOS con Capacitor + StoreKit | ⏳ Pendiente |
 | 3.4 | Enviar para revisión de Apple | ⏳ Pendiente |
@@ -61,7 +61,7 @@ npx cap sync
 # 5. Abrir en Android Studio y generar AAB firmado
 npx cap open android
 # En Android Studio: Build > Generate Signed Bundle / AAB
-# Seleccionar keystore de QCI Labs S.A.
+# Seleccionar keystore de QCI S.A.
 
 # 6. Subir el .aab resultante a Play Console
 ```
@@ -76,4 +76,4 @@ npx cap open android
 
 ## 7. Contacto legal
 
-QCI Labs S.A. — Sociedad Anónima, Costa Rica (Ley N° 3284). Soporte a través de la aplicación Denim SA.
+QCI S.A. — Sociedad Anónima, Costa Rica (Ley N° 3284). Soporte a través de la aplicación Denim SA.

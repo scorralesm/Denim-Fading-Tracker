@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { DEV_DB_EVENT } from "@/lib/supabase/dev-client";
 import type { Database } from "@/types/database";
 
 type MarketInteraction = Database["public"]["Tables"]["market_interactions"]["Row"];
@@ -24,7 +25,7 @@ export function useMarketInteractions() {
       setError(err.message);
       setInteractions([]);
     } else {
-      setInteractions(data ?? []);
+      setInteractions(((data as MarketInteraction[]) ?? []).filter(Boolean));
       setError(null);
     }
     setLoading(false);
@@ -32,6 +33,16 @@ export function useMarketInteractions() {
 
   useEffect(() => {
     fetchInteractions();
+
+    const handleDbChange = (e: Event) => {
+      const table = (e as CustomEvent<{ table?: string }>).detail?.table;
+      if (!table || table === "market_interactions") {
+        void fetchInteractions();
+      }
+    };
+
+    window.addEventListener(DEV_DB_EVENT, handleDbChange);
+    return () => window.removeEventListener(DEV_DB_EVENT, handleDbChange);
   }, [fetchInteractions]);
 
   const createInteraction = useCallback(async (interaction: MarketInteractionInsert) => {
@@ -41,8 +52,10 @@ export function useMarketInteractions() {
       .select()
       .single();
     if (err) return { error: err };
-    setInteractions((prev) => [data!, ...prev]);
-    return { data, error: null };
+    if (data) {
+      setInteractions((prev) => [data as MarketInteraction, ...prev.filter((i) => i.id !== (data as MarketInteraction).id)]);
+    }
+    return { data: data as MarketInteraction, error: null };
   }, [supabase]);
 
   const deleteInteraction = useCallback(async (id: string) => {
@@ -55,11 +68,41 @@ export function useMarketInteractions() {
     return { error: null };
   }, [supabase]);
 
-  const hasLiked = (listingId: string, userId: string) => {
-    return interactions.some(
-      (i) => i.listing_id === listingId && i.user_id === userId && i.tipo === "like"
-    );
-  };
+  const toggleLike = useCallback(
+    async (listingId: string, userId: string) => {
+      const existing = interactions.find(
+        (i) => i.listing_id === listingId && i.user_id === userId && i.tipo === "like"
+      );
+      if (existing) {
+        return deleteInteraction(existing.id);
+      }
+      return createInteraction({
+        listing_id: listingId,
+        user_id: userId,
+        tipo: "like",
+        contenido: null,
+      });
+    },
+    [interactions, deleteInteraction, createInteraction]
+  );
+
+  const hasLiked = useCallback(
+    (listingId: string, userId: string) => {
+      return interactions.some(
+        (i) => i.listing_id === listingId && i.user_id === userId && i.tipo === "like"
+      );
+    },
+    [interactions]
+  );
+
+  const countLikes = useCallback(
+    (listingId: string) => {
+      return interactions.filter(
+        (i) => i.listing_id === listingId && i.tipo === "like"
+      ).length;
+    },
+    [interactions]
+  );
 
   return {
     interactions,
@@ -67,7 +110,9 @@ export function useMarketInteractions() {
     error,
     createInteraction,
     deleteInteraction,
+    toggleLike,
     fetchInteractions,
     hasLiked,
+    countLikes,
   };
 }

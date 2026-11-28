@@ -18,6 +18,8 @@
 |---|-------|---------|------------|--------------|--------------------|--------|
 | 1 | 2026-XX-XX | — | — | Etapa F3 completada: login/registro con Supabase Auth. Archivos: use-auth.ts, login-form.tsx, register-form.tsx, login/page.tsx, register/page.tsx, layout.tsx actualizado. | Sin commit aún (pendiente) | cerrado |
 | 2 | 2026-XX-XX | — | — | Etapa F4 completada: ficha de prenda con combobox de marcas. Archivos: use-garments.ts, garment-form.tsx, garment-list.tsx, garments/page.tsx, dashboard/layout.tsx. | Sin commit aún (pendiente) | cerrado |
+| 13 | 2026-11-28 | UI sin estilos ("se ve horrible"), crashes en `/login`, `/register`, `/garments`, botones muertos, KPIs en `—` y 404 en `/market/[id]` | 1) Faltaba `postcss.config.js` (Tailwind no compilaba nada); 2) `dev-client.ts` devolvía `null` en `insert().select().single()` y carecía de `.neq()` y seed de marcas; 3) `import { Link } from "next/link"` inválido y falta de `cn` en `GarmentList`; 4) Hooks con estado aislado entre componentes; 5) 14 errores TypeScript y re-export `config` en `middleware.ts` | Creación de `postcss.config.js` + sistema de diseño Selvedge/Indigo/Copper; reescritura completa de `dev-client.ts` con eventos reactivos y seed demo; rediseño integral de todas las páginas, KPIs reales, timelines duales separados y nueva ruta `/market/[id]`; limpieza de scripts temporales y 0 errores TS | `npm run type-check` y `npm run build` limpios | cerrado |
+| 14 | 2026-11-28 | Cambio oficial de razón social a **QCI S.A.** e incorporación de logos oficiales (`Q.png` sello de calidad y `QCI.jpeg` logo corporativo con 3 letras) | Actualización de identidad corporativa solicitada por el usuario | Reemplazo global de `QCI Labs S.A.` → `QCI S.A.` y `com.qcilabs.denimsa` → `com.qci.denimsa` en código, migración SQL, configs y `docs/`; copia de `Q.png` a `public/images/q-logo.png` + `src/app/icon.png` y `QCI.jpeg` a `public/images/qci-logo.jpeg`; integración visual en Navbar, Hero, Login, Register, Privacy, Pro Modal y Footer | `npm run type-check` + `npm run build` OK | cerrado |
 
 ---
 
@@ -160,5 +162,21 @@
 **Pendiente:** Probar interacción real (clic en botones) en el navegador para confirmar que no hay "pegue". Si falla, revisar `use-auth.ts` y `use-garments.ts`.
 
 **Commit:** Pendiente.
-**Estado:** abierto — app corriendo en localhost:3066, lista para pruebas humanas.
+**Estado:** cerrado — superado por entradas 13 y 14.
 ```
+
+### 13 — 2026-11-28 — Reparación total de compilación Tailwind/PostCSS, motor local y rediseño UI
+
+**Síntoma:** La aplicación se veía como HTML sin estilos de los 90, `/login` y `/register` crasheaban en runtime, el botón `+ Nueva prenda` no hacía nada, crear registros devolvía `null`, los selectores de marcas aparecían vacíos, `/report` mostraba `—` fijos y `/market/[id]` daba 404.
+**Causa raíz:** Ausencia total de `postcss.config.js` (las directivas `@tailwind` llegaban sin compilar al navegador); bugs de encadenamiento en `src/lib/supabase/dev-client.ts`; `import { Link } from "next/link"` inválido; ausencia de `cn` en `GarmentList`; estados aislados por instancia de hook; re-exportación inválida de `config` en `src/middleware.ts` bajo Turbopack.
+**Fix aplicado:** Creación de `postcss.config.js`, `tailwind.config.js` y `globals.css` con identidad Selvedge Denim; nuevo `dev-client.ts` con soporte `.neq()`, `.in()`, retorno real en `insert/update` + bus de eventos `CustomEvent` entre hooks + seed de 23 marcas y datos demo; rediseño de `layout.tsx`, `navbar.tsx`, `/`, `/login`, `/register`, `/garments`, `/report` (KPIs calculados + timelines separados de posturas y lavados), `/market`, `/market/[id]` y `/privacy`; eliminación de `SUPABASE_SERVICE_ROLE_KEY` del cliente y borrado de los 6 scripts `.js` sueltos en raíz.
+**Validación:** `npm run type-check` (0 errores) y `npm run build` exitosos.
+**Estado:** cerrado.
+
+### 14 — 2026-11-28 — Rebranding corporativo oficial a QCI S.A. y logos oficiales
+
+**Síntoma:** Cambio de denominación e identidad visual corporativa a **QCI S.A.**
+**Causa raíz:** Solicitud expresa de actualizar nombre legal y activos gráficos oficiales (`Q.png` como sello de calidad y `QCI.jpeg` como logotipo completo con las 3 letras).
+**Fix aplicado:** Reemplazo integral de `QCI Labs S.A.` por `QCI S.A.` y `com.qcilabs.denimsa` por `com.qci.denimsa` en código, migración SQL, `capacitor.config.ts`, `package.json`, `README.md`, `PLAN_DE_ACCION.md` y todos los documentos de `docs/`. Copia de `Q.png` a `public/images/q-logo.png` y `src/app/icon.png`, y de `QCI.jpeg` a `public/images/qci-logo.jpeg`, integrados en Navbar, Hero, Login, Register, Privacy, Modal Pro y Footer.
+**Validación:** Búsqueda global sin referencias residuales activas + `npm run type-check` y `npm run build` OK.
+**Estado:** cerrado.

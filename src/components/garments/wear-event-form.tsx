@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useGarments } from "@/hooks/use-garments";
+import { Plus, Trash2, Wind, CheckCircle2 } from "lucide-react";
 import { useWearEvents } from "@/hooks/use-wear-events";
-import { cn } from "@/lib/utils";
 
 interface WearEventFormProps {
   garmentId: string;
@@ -11,28 +10,26 @@ interface WearEventFormProps {
   onCancel?: () => void;
 }
 
-const ACTIVIDADES_BASE = [
-  { value: "office", label: "Oficina / Office" },
-  { value: "biking", label: "Bici / Biking" },
-  { value: "run", label: "Correr / Running" },
-  { value: "trail", label: "Trail / Trail running" },
-  { value: "hike", label: "Senderismo / Hiking" },
-  { value: "walk", label: "Caminata / Walking" },
-  { value: "gym", label: "Gimnasio / Fuerza / Gym / Strength" },
-  { value: "skate", label: "Skate / Skateboarding" },
-  { value: "moto", label: "Moto / Motorsports" },
-  { value: "jardin", label: "Jardín / Tareas / Chores" },
-  { value: "conduciendo", label: "Conduciendo vehículo / Driving my car" },
-  { value: "mecanico", label: "Mecánico" },
-  { value: "lenador", label: "Leñador" },
-  { value: "carpinteria", label: "Carpintería" },
-  { value: "custom", label: "Personalizada…" },
+export const ACTIVIDADES_BASE = [
+  { value: "office", label: "Oficina / Escritorio" },
+  { value: "walk", label: "Caminata urbana" },
+  { value: "biking", label: "Bicicleta / Commute" },
+  { value: "moto", label: "Motocicleta" },
+  { value: "hike", label: "Senderismo / Montaña" },
+  { value: "conduciendo", label: "Conduciendo vehículo" },
+  { value: "carpinteria", label: "Taller / Carpintería" },
+  { value: "mecanico", label: "Mecánica" },
+  { value: "jardin", label: "Jardín / Tareas pesadas" },
+  { value: "skate", label: "Skateboarding" },
+  { value: "custom", label: "Otra actividad…" },
 ];
 
-const ALMACENAMIENTO_OPTIONS = [
-  { value: "guindado", label: "Guindado" },
-  { value: "doblado", label: "Doblado 3-fold" },
-  { value: "enrollado", label: "Enrollado" },
+type AlmacenamientoModo = "guindado" | "doblado" | "enrollado";
+
+const ALMACENAMIENTO_OPTIONS: { value: AlmacenamientoModo; label: string; hint: string }[] = [
+  { value: "guindado", label: "Guindado / Colgado", hint: "Ventila humedad natural" },
+  { value: "doblado", label: "Doblado 3-fold", hint: "Mantiene pliegues marcados" },
+  { value: "enrollado", label: "Enrollado", hint: "Viaje o equipaje compacto" },
 ];
 
 export function WearEventForm({
@@ -40,57 +37,76 @@ export function WearEventForm({
   onSave,
   onCancel,
 }: WearEventFormProps) {
-  const { setActiveGarment } = useGarments();
-  const { createWearEvent, loading } = useWearEvents(garmentId);
+  const { createWearEvent } = useWearEvents(garmentId);
 
-  const [actividades, setActividades] = useState<{
-    id: string;
-    actividad: string;
-    actividadCustom: string;
-    h: string;
-    m: string;
-  }[]>([{ id: crypto.randomUUID(), actividad: "office", actividadCustom: "", h: "9", m: "0" }]);
-  const [almacenamiento, setAlmacenamiento] = useState("guindado");
+  const [actividades, setActividades] = useState<
+    {
+      id: string;
+      actividad: string;
+      actividadCustom: string;
+      h: string;
+      m: string;
+    }[]
+  >([
+    {
+      id: "act-initial",
+      actividad: "office",
+      actividadCustom: "",
+      h: "8",
+      m: "30",
+    },
+  ]);
+  const [almacenamiento, setAlmacenamiento] = useState<AlmacenamientoModo>("guindado");
   const [ventilador, setVentilador] = useState(false);
-  const [fanH, setFanH] = useState("12");
+  const [fanH, setFanH] = useState("2");
   const [fanM, setFanM] = useState("0");
   const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
   const [error, setError] = useState("");
+  const [savedToast, setSavedToast] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const totalMin = actividades.reduce(
-    (acc, a) => acc + Number(a.h) * 60 + Number(a.m || 0),
+    (acc, a) => acc + Number(a.h || 0) * 60 + Number(a.m || 0),
     0
   );
 
   const addActividad = useCallback(() => {
     setActividades((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), actividad: "office", actividadCustom: "", h: "0", m: "0" },
+      {
+        id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        actividad: "walk",
+        actividadCustom: "",
+        h: "1",
+        m: "0",
+      },
     ]);
   }, []);
 
-  const removeActividad = useCallback((id: string) => {
-    if (actividades.length <= 1) return;
-    setActividades((prev) => prev.filter((a) => a.id !== id));
-  }, [actividades.length]);
+  const removeActividad = useCallback(
+    (id: string) => {
+      if (actividades.length <= 1) return;
+      setActividades((prev) => prev.filter((a) => a.id !== id));
+    },
+    [actividades.length]
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setSavedToast(false);
+
+    if (!garmentId) {
+      setError("Selecciona primero una prenda activa.");
+      return;
+    }
+    if (totalMin <= 0) {
+      setError("La duración total de la postura debe ser mayor a 0 minutos.");
+      return;
+    }
+
     setSubmitting(true);
-
     try {
-      if (totalMin <= 0) {
-        setError("La duración total debe ser mayor a 0.");
-        return;
-      }
-
-      const actividadPrincipal =
-        actividades.find((a) => a.actividad === "custom")?.actividadCustom ||
-        actividades[0]?.actividad ||
-        "office";
-
       const { error: err } = await createWearEvent({
         garment_id: garmentId,
         fecha,
@@ -98,17 +114,19 @@ export function WearEventForm({
         actividades: actividades.map((a) => ({
           actividad: a.actividad,
           actividad_custom: a.actividadCustom,
-          h: Number(a.h),
+          h: Number(a.h || 0),
           m: Number(a.m || 0),
         })),
         almacenamiento_modo: almacenamiento,
         ventilador,
-        ventilador_horas_dia:
-          ventilador ? Number(fanH) * 60 + Number(fanM || 0) : 0,
+        ventilador_horas_dia: ventilador
+          ? Number(fanH || 0) * 60 + Number(fanM || 0)
+          : 0,
         fotos: [],
       });
 
       if (err) throw err;
+      setSavedToast(true);
       onSave?.();
     } catch (err: unknown) {
       setError((err as Error).message);
@@ -118,197 +136,235 @@ export function WearEventForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 max-w-2xl">
-      <h2 className="text-xl font-bold">Registro de uso / postura</h2>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+        <div>
+          <h2 className="font-serif text-xl font-bold">Registrar postura del día</h2>
+          <p className="text-xs text-muted-foreground">
+            Suma las actividades realizadas y cómo reposó la prenda al quitártela.
+          </p>
+        </div>
+        <div className="rounded-xl bg-primary/10 border border-primary/20 px-4 py-2 text-right">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-primary">
+            Tiempo total
+          </span>
+          <span className="font-mono text-lg font-bold text-primary">
+            {Math.floor(totalMin / 60)}h {String(totalMin % 60).padStart(2, "0")}m
+          </span>
+        </div>
+      </div>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium">Fecha</label>
+      <div className="space-y-1.5 max-w-xs">
+        <label className="block text-sm font-medium">Fecha de postura</label>
         <input
           type="date"
           required
           value={fecha}
           onChange={(e) => setFecha(e.target.value)}
-          className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          className="input-field"
         />
       </div>
 
-      {/* Actividades */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <label className="block text-sm font-medium">Actividades del día</label>
+          <label className="text-sm font-medium">Desglose de actividades</label>
           <button
             type="button"
             onClick={addActividad}
-            className="text-xs bg-primary text-primary-foreground px-2 py-1 rounded hover:bg-primary/90"
+            className="inline-flex items-center gap-1 rounded-lg bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground hover:bg-secondary/80"
           >
-            + Agregar actividad
+            <Plus className="h-3.5 w-3.5" />
+            Añadir tramo
           </button>
         </div>
-        {actividades.map((a, idx) => (
-          <div
-            key={a.id}
-            className="border border-input rounded-lg p-3 space-y-3 bg-card"
-          >
-            <div className="flex gap-2">
-              <select
-                value={a.actividad}
-                onChange={(e) =>
-                  setActividades((prev) =>
-                    prev.map((x) =>
-                      x.id === a.id
-                        ? { ...x, actividad: e.target.value, actividadCustom: e.target.value === "custom" ? x.actividadCustom : "" }
-                        : x
-                    )
-                  )
-                }
-                className="rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring flex-1"
-              >
-                {ACTIVIDADES_BASE.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-              {a.actividad === "custom" && (
-                <input
-                  type="text"
-                  value={a.actividadCustom}
-                  placeholder="Escribir actividad"
+
+        <div className="space-y-2.5">
+          {actividades.map((a) => (
+            <div
+              key={a.id}
+              className="rounded-xl border border-border bg-secondary/20 p-3.5 flex flex-col sm:flex-row sm:items-center gap-3"
+            >
+              <div className="flex-1 flex flex-col sm:flex-row gap-2">
+                <select
+                  value={a.actividad}
                   onChange={(e) =>
                     setActividades((prev) =>
                       prev.map((x) =>
-                        x.id === a.id ? { ...x, actividadCustom: e.target.value } : x
+                        x.id === a.id
+                          ? {
+                              ...x,
+                              actividad: e.target.value,
+                              actividadCustom:
+                                e.target.value === "custom" ? x.actividadCustom : "",
+                            }
+                          : x
                       )
                     )
                   }
-                  className="rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                />
-              )}
-              <button
-                type="button"
-                onClick={() => removeActividad(a.id)}
-                disabled={actividades.length <= 1}
-                className="text-xs text-destructive hover:bg-destructive/10 px-2 py-1 rounded disabled:opacity-50"
-              >
-                Quitar
-              </button>
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="number"
-                min="0"
-                max="99"
-                placeholder="H"
-                value={a.h}
-                onChange={(e) =>
-                  setActividades((prev) =>
-                    prev.map((x) =>
-                      x.id === a.id ? { ...x, h: e.target.value } : x
-                    )
-                  )
-                }
-                className="w-12 rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              />
-              <input
-                type="number"
-                min="0"
-                max="59"
-                placeholder="M"
-                value={a.m}
-                onChange={(e) =>
-                  setActividades((prev) =>
-                    prev.map((x) =>
-                      x.id === a.id ? { ...x, m: e.target.value } : x
-                    )
-                  )
-                }
-                className="w-12 rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              />
-            </div>
-          </div>
-        ))}
-      </div>
+                  className="input-field flex-1"
+                >
+                  {ACTIVIDADES_BASE.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
 
-      <div className="bg-muted rounded-lg p-3">
-        <div className="flex justify-between text-sm">
-          <span>Tiempo total de la postura</span>
-          <span className="font-mono font-semibold">
-            {Math.floor(totalMin / 60)}:{String(totalMin % 60).padStart(2, "0")}
-          </span>
+                {a.actividad === "custom" && (
+                  <input
+                    type="text"
+                    required
+                    value={a.actividadCustom}
+                    placeholder="Especificar actividad…"
+                    onChange={(e) =>
+                      setActividades((prev) =>
+                        prev.map((x) =>
+                          x.id === a.id
+                            ? { ...x, actividadCustom: e.target.value }
+                            : x
+                        )
+                      )
+                    }
+                    className="input-field sm:w-48"
+                  />
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    min="0"
+                    max="24"
+                    value={a.h}
+                    onChange={(e) =>
+                      setActividades((prev) =>
+                        prev.map((x) =>
+                          x.id === a.id ? { ...x, h: e.target.value } : x
+                        )
+                      )
+                    }
+                    className="input-field !w-16 text-center font-mono"
+                  />
+                  <span className="text-xs text-muted-foreground">h</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    min="0"
+                    max="59"
+                    value={a.m}
+                    onChange={(e) =>
+                      setActividades((prev) =>
+                        prev.map((x) =>
+                          x.id === a.id ? { ...x, m: e.target.value } : x
+                        )
+                      )
+                    }
+                    className="input-field !w-16 text-center font-mono"
+                  />
+                  <span className="text-xs text-muted-foreground">m</span>
+                </div>
+
+                {actividades.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeActividad(a.id)}
+                    title="Quitar actividad"
+                    className="rounded-lg p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Almacenamiento */}
+      {/* Almacenamiento post-uso */}
       <div className="space-y-2">
-        <label className="block text-sm font-medium">Almacenamiento después de postura</label>
-        <select
-          value={almacenamiento}
-          onChange={(e) => setAlmacenamiento(e.target.value)}
-          className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        >
+        <label className="block text-sm font-medium">
+          Reposo al terminar la postura
+        </label>
+        <div className="grid sm:grid-cols-3 gap-2.5">
           {ALMACENAMIENTO_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
+            <button
+              key={o.value}
+              type="button"
+              onClick={() => setAlmacenamiento(o.value)}
+              className={`rounded-xl border p-3 text-left transition-all ${
+                almacenamiento === o.value
+                  ? "border-primary bg-primary/5 ring-1 ring-primary"
+                  : "border-border bg-background hover:bg-secondary/50"
+              }`}
+            >
+              <span className="block text-sm font-semibold">{o.label}</span>
+              <span className="block text-xs text-muted-foreground">{o.hint}</span>
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
-      {/* Ventilador */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
+      <div className="rounded-xl border border-border bg-secondary/20 p-4 space-y-3">
+        <label className="inline-flex items-center gap-2.5 cursor-pointer">
           <input
             type="checkbox"
             checked={ventilador}
             onChange={() => setVentilador(!ventilador)}
-            className="rounded bg-background border-input border focus:ring-ring"
+            className="h-4 w-4 rounded border-input accent-primary"
           />
-          <label className="text-sm font-medium">Almacenamiento con ventilador</label>
-        </div>
+          <Wind className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium">
+            Aireación asistida con ventilador
+          </span>
+        </label>
+
         {ventilador && (
-          <div className="flex gap-2">
+          <div className="flex items-center gap-3 pl-6">
             <input
               type="number"
               min="0"
               max="24"
-              placeholder="H"
               value={fanH}
               onChange={(e) => setFanH(e.target.value)}
-              className="w-12 rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="input-field !w-16 text-center font-mono"
             />
+            <span className="text-xs text-muted-foreground">horas</span>
             <input
               type="number"
               min="0"
               max="59"
-              placeholder="M"
               value={fanM}
               onChange={(e) => setFanM(e.target.value)}
-              className="w-12 rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="input-field !w-16 text-center font-mono"
             />
-            <span className="text-xs text-muted-foreground">horas/día</span>
+            <span className="text-xs text-muted-foreground">minutos</span>
           </div>
         )}
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2 text-xs text-destructive">
+          {error}
+        </p>
+      )}
 
-      <div className="flex gap-3 pt-4">
-        <button
-          type="submit"
-          disabled={submitting}
-          className={cn(
-            "flex-1 py-2 rounded-lg font-medium disabled:opacity-50",
-            submitting ? "bg-muted" : "bg-primary text-primary-foreground"
-          )}
-        >
-          {submitting ? "Guardando…" : "Guardar uso"}
-        </button>
-        <button
-          type="button"
-          onClick={() => onCancel?.()}
-          className="flex-1 py-2 rounded-lg font-medium border border-input text-muted-foreground hover:bg-muted"
-        >
-          Cancelar
+      {savedToast && (
+        <div className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-2 text-xs font-medium text-emerald-800">
+          <CheckCircle2 className="h-4 w-4" />
+          Postura guardada en la bitácora de esta prenda.
+        </div>
+      )}
+
+      <div className="flex justify-end gap-3 pt-2 border-t border-border">
+        {onCancel && (
+          <button type="button" onClick={onCancel} className="btn-outline">
+            Cancelar
+          </button>
+        )}
+        <button type="submit" disabled={submitting} className="btn-copper">
+          {submitting ? "Guardando postura…" : "Guardar postura"}
         </button>
       </div>
     </form>

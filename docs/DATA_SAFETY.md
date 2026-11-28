@@ -1,7 +1,7 @@
 # Data Safety — Google Play Store
 
 > Información para la sección "Seguridad de los datos" de la ficha de Denim SA en Google Play Store.
-> Titular: QCI Labs S.A.
+> Titular: QCI S.A.
 
 ## 1. ¿Recopila o comparte datos de usuarios?
 

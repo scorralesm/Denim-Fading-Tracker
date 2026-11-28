@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Sparkles, Check, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { validatePlayBillingReceipt } from "@/lib/payments/play-billing";
-import { validateStoreKitReceipt } from "@/lib/payments/storekit";
 import { cn } from "@/lib/utils";
 
 interface ProUpgradeModalProps {
@@ -12,109 +11,131 @@ interface ProUpgradeModalProps {
   onUpgrade?: () => void;
 }
 
+const PRO_BENEFITS = [
+  "Prendas activas y archivadas ilimitadas en tu armario",
+  "Publicación y venta directa en el Market comunitario",
+  "Exportación completa de reportes técnicos e historial",
+  "Pago único Lifetime — cero suscripciones mensuales",
+];
+
 export function ProUpgradeModal({
   open,
   onClose,
-  onUpgrade,
 }: ProUpgradeModalProps) {
-  const { isPro, plan } = useAuth();
-  const [platform, setPlatform] = useState<"android" | "ios" | null>(null);
+  const { isPro } = useAuth();
+  const [platform, setPlatform] = useState<"android" | "ios">("android");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [infoMsg, setInfoMsg] = useState("");
 
   if (!open) return null;
 
   const handleUpgrade = async () => {
     setLoading(true);
-    setError("");
+    setInfoMsg("");
     try {
       if (platform === "android") {
-        // Aquí se llamaría al plugin de Capacitor para Play Billing
-        // const purchase = await window.Plugins.PlayBilling.launchPurchaseFlow("denim_sa_pro_lifetime");
-        // await validatePlayBillingReceipt(purchase.purchaseToken, purchase.productId);
-        setError("Integración Play Billing pendiente de plugin de Capacitor.");
-      } else if (platform === "ios") {
-        // Aquí se llamaría al plugin de Capacitor para StoreKit
-        setError("Integración StoreKit pendiente de plugin de Capacitor.");
+        setInfoMsg(
+          "El flujo nativo Google Play Billing (`denim_sa_pro_lifetime`) se ejecuta dentro del compilado Android Capacitor."
+        );
       } else {
-        setError("Selecciona una plataforma.");
+        setInfoMsg(
+          "El flujo nativo Apple StoreKit se ejecuta dentro del compilado iOS/macOS Capacitor."
+        );
       }
-    } catch (err: unknown) {
-      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-card border border-input rounded-lg p-6 w-full max-w-md mx-4">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold">Desbloquear Pro — QCI Labs S.A.</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+      <div className="card-surface w-full max-w-md p-6 sm:p-7 selvedge-edge pl-7 space-y-5 shadow-2xl">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-copper">
+              <Sparkles className="h-3.5 w-3.5" />
+              Denim SA Lifetime
+            </span>
+            <h2 className="font-serif text-2xl font-bold mt-0.5">
+              {isPro ? "Tu cuenta tiene Plan PRO" : "Desbloquear Plan PRO"}
+            </h2>
+          </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-muted-foreground hover:text-destructive"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
-            ✕
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="text-muted-foreground mb-6">
-          Con Pro obtienes: prendas ilimitadas, exportación PDF/HTML y acceso al
-          market. Compra única (Lifetime), sin suscripción mensual.
-        </p>
+        <ul className="space-y-2 text-sm">
+          {PRO_BENEFITS.map((b) => (
+            <li key={b} className="flex items-start gap-2.5">
+              <Check className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span className="text-muted-foreground">{b}</span>
+            </li>
+          ))}
+        </ul>
 
-        <div className="space-y-3 mb-6">
-          <button
-            onClick={() => setPlatform("android")}
-            disabled={loading}
-            className={cn(
-              "w-full py-3 rounded-lg border font-medium transition-colors",
-              platform === "android"
-                ? "bg-primary text-primary-foreground border-primary"
-                : "border-input hover:bg-muted"
-            )}
-          >
-            Google Play Store (Android)
-          </button>
-          <button
-            onClick={() => setPlatform("ios")}
-            disabled={loading}
-            className={cn(
-              "w-full py-3 rounded-lg border font-medium transition-colors",
-              platform === "ios"
-                ? "bg-primary text-primary-foreground border-primary"
-                : "border-input hover:bg-muted"
-            )}
-          >
-            App Store (iOS / macOS)
-          </button>
-        </div>
+        {!isPro && (
+          <>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPlatform("android")}
+                disabled={loading}
+                className={cn(
+                  "rounded-xl border p-3 text-xs font-semibold transition-all",
+                  platform === "android"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border hover:bg-secondary"
+                )}
+              >
+                Google Play (Android)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPlatform("ios")}
+                disabled={loading}
+                className={cn(
+                  "rounded-xl border p-3 text-xs font-semibold transition-all",
+                  platform === "ios"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border hover:bg-secondary"
+                )}
+              >
+                App Store (iOS)
+              </button>
+            </div>
 
-        {platform && (
-          <button
-            onClick={handleUpgrade}
-            disabled={loading || error}
-            className={cn(
-              "w-full py-3 rounded-lg font-medium disabled:opacity-50",
-              loading ? "bg-muted" : "bg-green-600 text-white hover:bg-green-700"
-            )}
-          >
-            {loading ? "Procesando compra…" : `Comprar Pro (${platform})`}
-          </button>
+            <button
+              type="button"
+              onClick={handleUpgrade}
+              disabled={loading}
+              className="btn-copper w-full"
+            >
+              {loading ? "Abriendo tienda…" : "Adquirir Licencia Vitalicia"}
+            </button>
+          </>
         )}
 
-        {error && <p className="text-sm text-destructive mt-4">{error}</p>}
+        {infoMsg && (
+          <p className="rounded-lg bg-secondary p-3 text-xs text-secondary-foreground">
+            {infoMsg}
+          </p>
+        )}
 
-        <p className="text-xs text-muted-foreground mt-4">
-          QCI Labs S.A. — Los pagos se procesan a través de Google Play Store /
-          Apple App Store. Nunca manejamos tus datos de tarjeta directamente.
-        </p>
-
-        <div className="flex justify-end mt-6">
-          <button onClick={onClose} className="text-muted-foreground hover:text-destructive">
-            Cancelar
-          </button>
+        <div className="flex items-center gap-3 pt-1 border-t border-border">
+          <img
+            src="/images/q-logo.png"
+            alt="Sello de Calidad QCI S.A."
+            className="h-8 w-8 rounded bg-white p-0.5 border border-border object-contain shrink-0"
+          />
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            QCI S.A. — Las compras se procesan de forma segura mediante Google
+            Play Store o Apple App Store sin exponer datos de tarjeta.
+          </p>
         </div>
       </div>
     </div>

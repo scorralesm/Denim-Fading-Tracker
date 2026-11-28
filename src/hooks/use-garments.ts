@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { DEV_DB_EVENT } from "@/lib/supabase/dev-client";
 import type { Database } from "@/types/database";
 
 type Garment = Database["public"]["Tables"]["garments"]["Row"];
@@ -26,7 +27,7 @@ export function useGarments() {
       setError(err.message);
       setGarments([]);
     } else {
-      setGarments(data ?? []);
+      setGarments(((data as Garment[]) ?? []).filter(Boolean));
       setError(null);
     }
     setLoading(false);
@@ -46,13 +47,26 @@ export function useGarments() {
       setError(err.message);
       setBrands([]);
     } else {
-      setBrands(data ?? []);
+      setBrands((data as Brand[]) ?? []);
     }
   }, [supabase]);
 
   useEffect(() => {
     fetchGarments();
     fetchBrands();
+
+    const handleDbChange = (e: Event) => {
+      const table = (e as CustomEvent<{ table?: string }>).detail?.table;
+      if (!table || table === "garments") {
+        void fetchGarments();
+      }
+      if (!table || table === "garment_brands") {
+        void fetchBrands();
+      }
+    };
+
+    window.addEventListener(DEV_DB_EVENT, handleDbChange);
+    return () => window.removeEventListener(DEV_DB_EVENT, handleDbChange);
   }, [fetchGarments, fetchBrands]);
 
   const createGarment = useCallback(async (garment: GarmentInsert) => {
@@ -62,8 +76,10 @@ export function useGarments() {
       .select()
       .single();
     if (err) return { error: err };
-    setGarments((prev) => [data!, ...prev]);
-    return { data, error: null };
+    if (data) {
+      setGarments((prev) => [data as Garment, ...prev.filter((g) => g.id !== (data as Garment).id)]);
+    }
+    return { data: data as Garment, error: null };
   }, [supabase]);
 
   const updateGarment = useCallback(
@@ -75,10 +91,12 @@ export function useGarments() {
         .select()
         .single();
       if (err) return { error: err };
-      setGarments((prev) =>
-        prev.map((g) => (g.id === id ? data! : g))
-      );
-      return { data, error: null };
+      if (data) {
+        setGarments((prev) =>
+          prev.map((g) => (g.id === id ? (data as Garment) : g))
+        );
+      }
+      return { data: data as Garment, error: null };
     },
     [supabase]
   );
@@ -94,8 +112,11 @@ export function useGarments() {
     return updateGarment(id, { estado: "archivado", archivado_en: new Date().toISOString() });
   }, [updateGarment]);
 
+  const unarchiveGarment = useCallback(async (id: string) => {
+    return updateGarment(id, { estado: "en_pausa", archivado_en: null });
+  }, [updateGarment]);
+
   const setActiveGarment = useCallback(async (id: string) => {
-    // Primero desactivar todas las del usuario, luego activar esta
     const { error: err1 } = await supabase
       .from("garments")
       .update({ estado: "en_pausa" })
@@ -113,9 +134,10 @@ export function useGarments() {
     updateGarment,
     deleteGarment,
     archiveGarment,
+    unarchiveGarment,
     setActiveGarment,
     fetchGarments,
     fetchBrands,
-    activeGarment: garments.find((g) => g.estado === "activo"),
+    activeGarment: garments.find((g) => g.estado === "activo") ?? garments.find((g) => g.estado !== "archivado"),
   };
 }

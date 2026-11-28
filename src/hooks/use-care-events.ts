@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { DEV_DB_EVENT } from "@/lib/supabase/dev-client";
 import type { Database } from "@/types/database";
 
 type CareEvent = Database["public"]["Tables"]["care_events"]["Row"];
@@ -30,7 +31,7 @@ export function useCareEvents(garmentId?: string | null) {
       setError(err.message);
       setEvents([]);
     } else {
-      setEvents(data ?? []);
+      setEvents(((data as CareEvent[]) ?? []).filter(Boolean));
       setError(null);
     }
     setLoading(false);
@@ -38,6 +39,16 @@ export function useCareEvents(garmentId?: string | null) {
 
   useEffect(() => {
     fetchCareEvents();
+
+    const handleDbChange = (e: Event) => {
+      const table = (e as CustomEvent<{ table?: string }>).detail?.table;
+      if (!table || table === "care_events") {
+        void fetchCareEvents();
+      }
+    };
+
+    window.addEventListener(DEV_DB_EVENT, handleDbChange);
+    return () => window.removeEventListener(DEV_DB_EVENT, handleDbChange);
   }, [fetchCareEvents]);
 
   const createCareEvent = useCallback(async (ev: CareEventInsert) => {
@@ -47,8 +58,10 @@ export function useCareEvents(garmentId?: string | null) {
       .select()
       .single();
     if (err) return { error: err };
-    setEvents((prev) => [data!, ...prev]);
-    return { data, error: null };
+    if (data) {
+      setEvents((prev) => [data as CareEvent, ...prev.filter((e) => e.id !== (data as CareEvent).id)]);
+    }
+    return { data: data as CareEvent, error: null };
   }, [supabase]);
 
   const updateCareEvent = useCallback(
@@ -60,8 +73,10 @@ export function useCareEvents(garmentId?: string | null) {
         .select()
         .single();
       if (err) return { error: err };
-      setEvents((prev) => prev.map((e) => (e.id === id ? data! : e)));
-      return { data, error: null };
+      if (data) {
+        setEvents((prev) => prev.map((e) => (e.id === id ? (data as CareEvent) : e)));
+      }
+      return { data: data as CareEvent, error: null };
     },
     [supabase]
   );

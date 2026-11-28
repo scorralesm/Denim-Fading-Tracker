@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { DEV_DB_EVENT } from "@/lib/supabase/dev-client";
 import type { Database } from "@/types/database";
 
 type WearEvent = Database["public"]["Tables"]["wear_events"]["Row"];
@@ -30,7 +31,7 @@ export function useWearEvents(garmentId?: string | null) {
       setError(err.message);
       setEvents([]);
     } else {
-      setEvents(data ?? []);
+      setEvents(((data as WearEvent[]) ?? []).filter(Boolean));
       setError(null);
     }
     setLoading(false);
@@ -38,6 +39,16 @@ export function useWearEvents(garmentId?: string | null) {
 
   useEffect(() => {
     fetchWearEvents();
+
+    const handleDbChange = (e: Event) => {
+      const table = (e as CustomEvent<{ table?: string }>).detail?.table;
+      if (!table || table === "wear_events") {
+        void fetchWearEvents();
+      }
+    };
+
+    window.addEventListener(DEV_DB_EVENT, handleDbChange);
+    return () => window.removeEventListener(DEV_DB_EVENT, handleDbChange);
   }, [fetchWearEvents]);
 
   const createWearEvent = useCallback(async (ev: WearEventInsert) => {
@@ -47,8 +58,10 @@ export function useWearEvents(garmentId?: string | null) {
       .select()
       .single();
     if (err) return { error: err };
-    setEvents((prev) => [data!, ...prev]);
-    return { data, error: null };
+    if (data) {
+      setEvents((prev) => [data as WearEvent, ...prev.filter((e) => e.id !== (data as WearEvent).id)]);
+    }
+    return { data: data as WearEvent, error: null };
   }, [supabase]);
 
   const updateWearEvent = useCallback(
@@ -60,8 +73,10 @@ export function useWearEvents(garmentId?: string | null) {
         .select()
         .single();
       if (err) return { error: err };
-      setEvents((prev) => prev.map((e) => (e.id === id ? data! : e)));
-      return { data, error: null };
+      if (data) {
+        setEvents((prev) => prev.map((e) => (e.id === id ? (data as WearEvent) : e)));
+      }
+      return { data: data as WearEvent, error: null };
     },
     [supabase]
   );

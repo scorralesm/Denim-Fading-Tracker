@@ -1,17 +1,4 @@
-/**
- * Integración Google Play Billing (Android, Capacitor).
- *
- * Flujo:
- * 1. Usuario presiona "Desbloquear Pro" en la app móvil.
- * 2. Se llama al plugin de Capacitor para abrir el flujo de compra de Play Store.
- * 3. Google Play devuelve un Purchase Token firmado.
- * 4. El token se envía a una Edge Function de Supabase para validación.
- * 5. Si es válido, se actualiza `profiles.plan = 'pro'` y `profiles.store_receipt_token`.
- * 6. La app web refleja el plan Pro en tiempo real.
- *
- * Nota: Este archivo es la definición de interfaz. La implementación nativa
- * se hace en `android/` con la librería oficial de Google Play Billing.
- */
+import { createClient } from "@/lib/supabase/client";
 
 export interface PlayBillingPurchase {
   purchaseToken: string;
@@ -27,32 +14,36 @@ export interface PlayBillingClient {
 }
 
 /**
- * Valida un Purchase Token de Google Play contra una Edge Function de Supabase.
- * La Edge Function debe llamar a la API de Google Play Developer para verificar
- * el token y devolver si la compra es válida.
+ * Validates a Google Play purchase token against the Supabase Edge Function
+ * using the user's authenticated session JWT (never exposing service_role on client).
  */
 export async function validatePlayBillingReceipt(
   purchaseToken: string,
   productId: string
 ): Promise<{ valid: boolean; plan: "free" | "pro" }> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (!supabaseUrl || !serviceRoleKey) {
-    throw new Error("Supabase no configurado para validación de pagos");
+  if (!supabaseUrl || !anonKey) {
+    throw new Error("Supabase no configurado para validación de pagos.");
   }
+
+  const supabase = createClient();
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData?.session?.access_token ?? anonKey;
 
   const response = await fetch(`${supabaseUrl}/functions/v1/validate-play-billing`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${serviceRoleKey}`,
+      apikey: anonKey,
+      Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ purchaseToken, productId }),
   });
 
   if (!response.ok) {
-    throw new Error("Error validando compra de Play Billing");
+    throw new Error("Error validando compra de Google Play Billing.");
   }
 
   return response.json();

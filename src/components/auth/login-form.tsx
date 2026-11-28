@@ -1,70 +1,97 @@
 "use client";
 
 import { useState } from "react";
-import { Link } from "next/link";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Mail, Lock, ArrowRight } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { cn } from "@/lib/utils";
 
 export function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const { signIn, loading } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+  const { signIn, isDevMode } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setSubmitting(true);
     const { error: err } = await signIn(email, password);
-    if (err) setError(err.message);
+    setSubmitting(false);
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    router.push("/garments");
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <h2 className="text-2xl font-bold">Iniciar sesión</h2>
-
-      <div className="space-y-2">
-        <label className="block text-sm font-medium">Correo electrónico</label>
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        />
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="space-y-1">
+        <h2 className="font-serif text-2xl font-bold">Iniciar sesión</h2>
+        <p className="text-xs text-muted-foreground">
+          Accede a tu colección de prendas y bitácoras de desgaste.
+        </p>
       </div>
 
-      <div className="space-y-2">
+      {isDevMode && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800">
+          <strong>Modo Local Activo:</strong> Puedes ingresar con cualquier correo
+          y contraseña para probar el flujo completo sin configurar <code>.env</code>.
+        </div>
+      )}
+
+      <div className="space-y-1.5">
+        <label className="block text-sm font-medium">Correo electrónico</label>
+        <div className="relative">
+          <Mail className="h-4 w-4 text-muted-foreground absolute left-3.5 top-3" />
+          <input
+            type="email"
+            required
+            placeholder="tu@correo.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="input-field pl-10"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
         <label className="block text-sm font-medium">Contraseña</label>
-        <input
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        />
+        <div className="relative">
+          <Lock className="h-4 w-4 text-muted-foreground absolute left-3.5 top-3" />
+          <input
+            type="password"
+            required
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="input-field pl-10"
+          />
+        </div>
       </div>
 
       {error && (
-        <p className="text-sm text-destructive">{error}</p>
+        <p className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2 text-xs text-destructive">
+          {error}
+        </p>
       )}
 
       <button
         type="submit"
-        disabled={loading}
-        className={cn(
-          "w-full py-2 rounded-lg font-medium disabled:opacity-50",
-          loading
-            ? "bg-muted"
-            : "bg-primary text-primary-foreground"
-        )}
+        disabled={submitting}
+        className="btn-primary w-full"
       >
-        {loading ? "Ingresando..." : "Ingresar"}
+        {submitting ? "Ingresando…" : "Ingresar a mi armario"}
+        <ArrowRight className="h-4 w-4" />
       </button>
 
-      <p className="text-sm text-center">
-        ¿No tienes cuenta?{" "}
-        <Link href="/register" className="font-medium text-primary">
-          Regístrate
+      <p className="text-sm text-center text-muted-foreground">
+        ¿Aún no tienes cuenta?{" "}
+        <Link href="/register" className="font-semibold text-primary hover:underline">
+          Regístrate gratis
         </Link>
       </p>
     </form>

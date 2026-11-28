@@ -2,7 +2,7 @@
   "name": "denim-sa",
   "version": "1.0.0",
   "private": true,
-  "description": "Denim SA — Sistema online de seguimiento de prendas (raw denim, jackets, denim shirts) con market/comunidad. Sociedad anónima QCI Labs S.A..",
+  "description": "Denim SA — Sistema online de seguimiento de prendas (raw denim, jackets, denim shirts) con market/comunidad. Sociedad anónima QCI S.A.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

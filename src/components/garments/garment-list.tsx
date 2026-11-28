@@ -1,100 +1,211 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import {
+  CheckCircle2,
+  Archive,
+  RotateCcw,
+  Pencil,
+  BarChart3,
+  Calendar,
+  Scale,
+} from "lucide-react";
 import { useGarments } from "@/hooks/use-garments";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
-export function GarmentList() {
-  const { garments, loading, error, archiveGarment, setActiveGarment, activeGarment } =
-    useGarments();
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+interface GarmentListProps {
+  onEdit?: (id: string) => void;
+}
 
-  if (loading) return <div className="text-muted-foreground">Cargando prendas…</div>;
-  if (error) return <div className="text-destructive">{error}</div>;
+const TIPO_LABELS: Record<string, string> = {
+  pantalon: "Jeans / Pantalón",
+  jacket: "Jacket",
+  denim_shirt: "Denim Shirt",
+  otro: "Prenda",
+};
+
+export function GarmentList({ onEdit }: GarmentListProps) {
+  const {
+    garments,
+    loading,
+    error,
+    archiveGarment,
+    unarchiveGarment,
+    setActiveGarment,
+    activeGarment,
+  } = useGarments();
+
+  if (loading) {
+    return (
+      <div className="grid sm:grid-cols-2 gap-4">
+        {[1, 2].map((i) => (
+          <div
+            key={i}
+            className="card-surface p-6 h-44 animate-pulse bg-secondary/40"
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+        {error}
+      </div>
+    );
+  }
+
+  if (garments.length === 0) {
+    return (
+      <div className="card-surface p-12 text-center space-y-3">
+        <p className="font-serif text-xl font-semibold">
+          Tu armario selvedge está vacío
+        </p>
+        <p className="text-sm text-muted-foreground max-w-md mx-auto">
+          Registra tu primer par de jeans o chaqueta cruda con el botón{" "}
+          <strong>Nueva prenda</strong> para empezar a medir posturas y lavados.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-xl font-bold">Mis prendas</h2>
-        {activeGarment && (
-          <span className="text-xs font-medium bg-green-100 text-green-800 rounded-full px-3 py-1">
-            Activa: {activeGarment.marca || activeGarment.modelo || activeGarment.tipo}
-          </span>
-        )}
-      </div>
+    <div className="grid sm:grid-cols-2 gap-5">
+      {garments.map((g) => {
+        const isActive = activeGarment?.id === g.id && g.estado !== "archivado";
+        const isArchived = g.estado === "archivado";
 
-      {garments.length === 0 ? (
-        <div className="text-muted-foreground text-center py-8">
-          No tienes prendas registradas. Crea tu primera prenda.
-        </div>
-      ) : (
-        <div className="grid gap-4">
-          {garments.map((g) => (
-            <div
-              key={g.id}
-              className={cn(
-                "border border-input rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-                g.estado === "archivado" ? "opacity-50" : ""
-              )}
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex items-baseline gap-2">
-                  <h3 className="font-semibold truncate">
-                    {g.marca || g.modelo || g.tipo}
-                  </h3>
-                  {g.estado === "archivado" && (
-                    <span className="text-xs text-muted-foreground">Archivada</span>
-                  )}
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  {g.tipo} • {g.color || "—"} • {formatDate(g.fecha_inicio)}
-                </p>
-                {g.talla_cintura && g.talla_largo && (
-                  <p className="text-sm text-muted-foreground">
-                    Talla {g.talla_cintura} {g.talla_largo}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 sm:ml-4">
-                {g.estado !== "archivado" && (
-                  <>
-                    {activeGarment?.id !== g.id ? (
-                      <button
-                        onClick={() => setActiveGarment(g.id)}
-                        className="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-lg hover:bg-primary/90"
-                      >
-                        Activar
-                      </button>
-                    ) : (
-                      <span className="text-xs bg-green-100 text-green-800 px-3 py-1.5 rounded-lg">
-                        Activa
+        return (
+          <div
+            key={g.id}
+            className={cn(
+              "card-surface p-5 flex flex-col justify-between gap-4 transition-all",
+              g.selvedge && "selvedge-edge pl-6",
+              isActive && "ring-2 ring-primary shadow-md",
+              isArchived && "opacity-60 bg-muted/40"
+            )}
+          >
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                      {TIPO_LABELS[g.tipo] ?? g.tipo}
+                    </span>
+                    {g.selvedge && (
+                      <span className="rounded-full bg-selvedge/10 border border-selvedge/25 px-2 py-0.5 text-[10px] font-semibold text-selvedge">
+                        Selvedge
                       </span>
                     )}
-                    <button
-                      onClick={() => archiveGarment(g.id)}
-                      className="text-xs text-destructive hover:bg-destructive/10 px-3 py-1.5 rounded-lg"
-                    >
-                      Archivar
-                    </button>
-                  </>
+                    {g.tipo_mezclilla && (
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                        {g.tipo_mezclilla}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="font-serif text-xl font-bold leading-snug">
+                    {g.marca || "Sin marca"}{" "}
+                    {g.modelo && (
+                      <span className="font-sans font-normal text-base text-muted-foreground">
+                        · {g.modelo}
+                      </span>
+                    )}
+                  </h3>
+                </div>
+
+                {isActive ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-700 shrink-0">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Activa
+                  </span>
+                ) : isArchived ? (
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                    Archivada
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
+                    En pausa
+                  </span>
                 )}
-                {deletingId === g.id ? (
-                  <button
-                    onClick={() => {
-                      setDeletingId(null);
-                      void archiveGarment(g.id);
-                    }}
-                    className="text-xs text-destructive"
-                  >
-                    ¿Seguro?
-                  </button>
-                ) : null}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                {g.gramaje_valor && (
+                  <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                    <Scale className="h-3.5 w-3.5 text-copper" />
+                    {g.gramaje_valor} {g.gramaje_unidad || "oz"}
+                  </span>
+                )}
+                {(g.talla_cintura || g.talla_largo) && (
+                  <span>
+                    Talla {[g.talla_cintura, g.talla_largo].filter(Boolean).join(" ")}
+                  </span>
+                )}
+                {g.color && <span>{g.color}</span>}
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  Desde {formatDate(g.fecha_inicio)}
+                </span>
               </div>
             </div>
-          ))}
-        </div>
-      )}
+
+            <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
+              <Link
+                href={`/report?garment=${g.id}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              >
+                <BarChart3 className="h-3.5 w-3.5" />
+                Bitácora &amp; Posturas
+              </Link>
+
+              <div className="flex items-center gap-1.5">
+                {!isArchived && !isActive && (
+                  <button
+                    type="button"
+                    onClick={() => void setActiveGarment(g.id)}
+                    className="rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                  >
+                    Poner en rotación
+                  </button>
+                )}
+
+                {onEdit && !isArchived && (
+                  <button
+                    type="button"
+                    onClick={() => onEdit(g.id)}
+                    title="Editar prenda"
+                    className="rounded-lg border border-border p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                )}
+
+                {isArchived ? (
+                  <button
+                    type="button"
+                    onClick={() => void unarchiveGarment(g.id)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Restaurar
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void archiveGarment(g.id)}
+                    title="Archivar prenda"
+                    className="rounded-lg border border-border p-1.5 text-muted-foreground hover:text-destructive hover:border-destructive/40 transition-colors"
+                  >
+                    <Archive className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -2,9 +2,6 @@
 module.exports = {
   darkMode: ["class"],
   content: [
-    "./pages/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./app/**/*.{ts,tsx}",
     "./src/**/*.{ts,tsx}",
   ],
   theme: {
@@ -16,6 +13,10 @@ module.exports = {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["Segoe UI", "Inter", "system-ui", "-apple-system", "sans-serif"],
+        serif: ["Georgia", "Cambria", "Times New Roman", "serif"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -50,6 +51,16 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        indigo: {
+          raw: "#162447",
+          deep: "#0d172e",
+          fade: "#3b5998",
+        },
+        copper: {
+          DEFAULT: "#c86d3b",
+          light: "#e08a5a",
+        },
+        selvedge: "#c92a2a",
       },
       borderRadius: {
         lg: "var(--radius)",

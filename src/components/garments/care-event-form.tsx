@@ -1,58 +1,78 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
+import { CheckCircle2, Droplets } from "lucide-react";
 import { useCareEvents } from "@/hooks/use-care-events";
-import { cn } from "@/lib/utils";
 
 interface CareEventFormProps {
   garmentId: string;
+  accumulatedDays?: number;
   onSave?: () => void;
   onCancel?: () => void;
 }
 
-const METODOS = [
-  { value: "lavadora", label: "Lavadora" },
-  { value: "tina", label: "Tina a mano" },
-  { value: "soaking", label: "Soaking / Remojo" },
-  { value: "trapo_humedo", label: "Trapo húmedo" },
-  { value: "trapo_seco", label: "Trapo seco" },
-  { value: "cepillado", label: "Cepillado" },
+type CareMethod =
+  | "lavadora"
+  | "tina"
+  | "soaking"
+  | "trapo_humedo"
+  | "trapo_seco"
+  | "cepillado";
+
+export const CARE_METODOS: { value: CareMethod; label: string; desc: string }[] = [
+  { value: "soaking", label: "Soaking / Remojo", desc: "Inmersión sin agitación fuerte" },
+  { value: "tina", label: "Tina a mano", desc: "Lavado suave del revés" },
+  { value: "lavadora", label: "Lavadora delicado", desc: "Ciclo suave sin secadora" },
+  { value: "cepillado", label: "Cepillado en seco", desc: "Crin de caballo contra polvo" },
+  { value: "trapo_humedo", label: "Trapo húmedo", desc: "Limpieza puntual localizada" },
+  { value: "trapo_seco", label: "Trapo seco", desc: "Mantenimiento superficial" },
 ];
 
 export function CareEventForm({
   garmentId,
+  accumulatedDays = 0,
   onSave,
   onCancel,
 }: CareEventFormProps) {
-  const { createCareEvent, loading } = useCareEvents(garmentId);
+  const { createCareEvent } = useCareEvents(garmentId);
 
   const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
-  const [metodo, setMetodo] = useState("lavadora");
-  const [centrifugado, setCentrifugado] = useState(true);
+  const [metodo, setMetodo] = useState<CareMethod>("soaking");
+  const [centrifugado, setCentrifugado] = useState(false);
   const [vinagre, setVinagre] = useState(false);
   const [aditivo, setAditivo] = useState("");
   const [observaciones, setObservaciones] = useState("");
   const [error, setError] = useState("");
+  const [savedToast, setSavedToast] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSubmitting(true);
+    setSavedToast(false);
 
+    if (!garmentId) {
+      setError("Selecciona primero una prenda.");
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const { error: err } = await createCareEvent({
         garment_id: garmentId,
         fecha,
         metodo,
-        centrifugado,
+        centrifugado: metodo === "lavadora" ? centrifugado : false,
         vinagre,
-        aditivo: aditivo || null,
-        observaciones: observaciones || null,
-        dias_acumulados: 0, // se calcula en el backend/trigger o se deja 0 para calcular en reporte
+        aditivo: aditivo.trim() || null,
+        observaciones: observaciones.trim() || null,
+        dias_acumulados: accumulatedDays,
         fotos: [],
       });
       if (err) throw err;
+      setObservaciones("");
+      setAditivo("");
+      setSavedToast(true);
       onSave?.();
     } catch (err: unknown) {
       setError((err as Error).message);
@@ -65,101 +85,123 @@ export function CareEventForm({
   const esHumedo = ["lavadora", "tina", "soaking", "trapo_humedo"].includes(metodo);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 max-w-2xl">
-      <h2 className="text-xl font-bold">Cuidado / Lavado</h2>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="border-b border-border pb-4">
+        <h2 className="font-serif text-xl font-bold flex items-center gap-2">
+          <Droplets className="h-5 w-5 text-primary" />
+          Registrar lavado o mantenimiento
+        </h2>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Se guarda en un timeline exclusivo para que tus lavados nunca se pierdan entre las posturas.
+        </p>
+      </div>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium">Fecha</label>
+      <div className="space-y-1.5 max-w-xs">
+        <label className="block text-sm font-medium">Fecha del cuidado</label>
         <input
           type="date"
           required
           value={fecha}
           onChange={(e) => setFecha(e.target.value)}
-          className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          className="input-field"
         />
       </div>
 
       <div className="space-y-2">
-        <label className="block text-sm font-medium">Método</label>
-        <select
-          required
-          value={metodo}
-          onChange={(e) => setMetodo(e.target.value)}
-          className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        >
-          {METODOS.map((m) => (
-            <option key={m.value} value={m.value}>
-              {m.label}
-            </option>
+        <label className="block text-sm font-medium">Método utilizado</label>
+        <div className="grid sm:grid-cols-3 gap-2.5">
+          {CARE_METODOS.map((m) => (
+            <button
+              key={m.value}
+              type="button"
+              onClick={() => setMetodo(m.value)}
+              className={`rounded-xl border p-3 text-left transition-all ${
+                metodo === m.value
+                  ? "border-primary bg-primary/5 ring-1 ring-primary"
+                  : "border-border bg-background hover:bg-secondary/50"
+              }`}
+            >
+              <span className="block text-sm font-semibold">{m.label}</span>
+              <span className="block text-xs text-muted-foreground">{m.desc}</span>
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
-      {esLavadora && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={centrifugado}
-              onChange={() => setCentrifugado(!centrifugado)}
-              className="rounded bg-background border-input border focus:ring-ring"
-            />
-            <label className="text-sm font-medium">Con centrifugado</label>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={vinagre}
-              onChange={() => setVinagre(!vinagre)}
-              className="rounded bg-background border-input border focus:ring-ring"
-            />
-            <label className="text-sm font-medium">Vinagre</label>
-          </div>
-        </div>
-      )}
-
       {esHumedo && (
-        <div className="space-y-2">
-          <label className="block text-sm font-medium">Aditivo</label>
-          <input
-            type="text"
-            value={aditivo}
-            onChange={(e) => setAditivo(e.target.value)}
-            placeholder="Ej. otro aditivo (opcional)"
-            className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-          />
+        <div className="grid sm:grid-cols-2 gap-4 items-end">
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium">
+              Jabón / Detergente especial
+            </label>
+            <input
+              type="text"
+              value={aditivo}
+              onChange={(e) => setAditivo(e.target.value)}
+              placeholder="Ej. Woolite Dark, Samurai Soap, Dr. Bronner's…"
+              className="input-field"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-5 pb-2">
+            {esLavadora && (
+              <label className="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={centrifugado}
+                  onChange={() => setCentrifugado(!centrifugado)}
+                  className="h-4 w-4 rounded border-input accent-primary"
+                />
+                Con centrifugado
+              </label>
+            )}
+            <label className="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                checked={vinagre}
+                onChange={() => setVinagre(!vinagre)}
+                className="h-4 w-4 rounded border-input accent-primary"
+              />
+              Fijador con vinagre blanco
+            </label>
+          </div>
         </div>
       )}
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium">Observaciones</label>
+      <div className="space-y-1.5">
+        <label className="block text-sm font-medium">
+          Notas de evolución (encogimiento, pérdida de índigo, marcas)
+        </label>
         <textarea
           value={observaciones}
           onChange={(e) => setObservaciones(e.target.value)}
           rows={3}
-          className="w-full rounded-lg border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          placeholder="Ej. Agua tibia 40 min del revés. Honeycombs detrás de la rodilla tomaron alto contraste…"
+          className="input-field"
         />
       </div>
 
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2 text-xs text-destructive">
+          {error}
+        </p>
+      )}
 
-      <div className="flex gap-3 pt-4">
-        <button
-          type="submit"
-          disabled={submitting}
-          className={cn(
-            "flex-1 py-2 rounded-lg font-medium disabled:opacity-50",
-            submitting ? "bg-muted" : "bg-primary text-primary-foreground"
-          )}
-        >
-          {submitting ? "Guardando…" : "Guardar cuidado/lavado"}
-        </button>
-        <button
-          type="button"
-          onClick={() => onCancel?.()}
-          className="flex-1 py-2 rounded-lg font-medium border border-input text-muted-foreground hover:bg-muted"
-        >
-          Cancelar
+      {savedToast && (
+        <div className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-2 text-xs text-emerald-800 font-medium">
+          <CheckCircle2 className="h-4 w-4" />
+          Evento de cuidado registrado correctamente.
+        </div>
+      )}
+
+      <div className="flex justify-end gap-3 pt-2 border-t border-border">
+        {onCancel && (
+          <button type="button" onClick={onCancel} className="btn-outline">
+            Cancelar
+          </button>
+        )}
+        <button type="submit" disabled={submitting} className="btn-primary">
+          {submitting ? "Guardando…" : "Guardar cuidado / lavado"}
         </button>
       </div>
     </form>
