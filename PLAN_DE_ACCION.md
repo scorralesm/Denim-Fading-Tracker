@@ -26,10 +26,10 @@
 ## 2. Arquitectura objetivo (resumen)
 
 ```
-Frontend:  Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui
-Backend:   Supabase (PostgreSQL + Auth con MFA + Storage privado + RLS estricto)
+Frontend:  Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS + versión autónoma directa `index.html` (`file://`)
+Backend:   Supabase (PostgreSQL + Auth con MFA + Storage privado `garment-photos` + RLS estricto) / `dev-client.ts` local
 Despliegue: Vercel (web), Capacitor (iOS + Android WebView)
-Pagos:     Google Play Billing (Android) / StoreKit (iOS) → valida recibo → plan en Supabase
+Pagos:     Google Play Billing (Android) / StoreKit (iOS) — `denim_fading_tracker_pro_lifetime` → plan en Supabase
 IA opcional: Groq / OpenRouter (igual que el trabajo CORTEX-MSC)
 ```
 
@@ -46,7 +46,7 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 | F3 | Pantalla de login / registro con Supabase Auth | ✅ Hecho (modo dev) | `src/app/login/page.tsx`, `src/app/register/page.tsx` |
 | F4 | Ficha de prenda (alta, edición, listado) con combobox de marcas | ✅ Hecho (modo dev) | `src/components/garments/` |
 | F5 | Registro de uso (posturas), cuidado/lavado, reportería (gráficos con ejes X/Y explícitos, evolución fotográfica sin EXIF, comparativa, galería, lapsos, exportación PDF/HTML y Guía de Uso) | ✅ Hecho (modo dev + `index.html`) | `src/app/report/page.tsx`, `src/app/guide/page.tsx`, `src/components/report/`, `src/lib/telemetry.ts`, `src/lib/photos.ts`, `index.html` |
-| F6 | Market / Comunidad de prendas | ✅ Hecho (modo dev) | `src/components/market/` |
+| F6 | Market / Comunidad de prendas (filtros, favoritos, Q&A y detalle `/market/[id]`) | ✅ Hecho (modo dev + `index.html`) | `src/components/market/`, `src/app/market/[id]/page.tsx`, `index.html` |
 | F7 | Capacitor: Android + iOS, Play Billing / StoreKit | ⏳ Pendiente | `android/`, `ios/` |
 | F8 | Política de privacidad + Data Safety para Google Play | ✅ Hecho | `docs/POLITICA_PRIVACIDAD.md`, `docs/DATA_SAFETY.md` |
 | F9 | Verificación de identidad organizacional de QCI Labs en Play Console (escritura de constitución, representante autorizado) + perfil de pagos de comercio (merchant account) con cuenta bancaria a nombre de la S.A. | ⏳ Pendiente | — |
@@ -75,12 +75,12 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 ## 5. Cómo retomar este trabajo (cualquier modelo de IA)
 
 1. Leer este archivo `PLAN_DE_ACCION.md`.
-2. Leer `odd/tasks/denim-sa-arquitectura-objetivo.md` (stack, seguridad, modelo de datos).
-3. Leer `odd/tasks/denim-sa-modelo-prendas.md` (tipos de prenda, campos, marcas).
-4. Leer `odd/tasks/denim-sa-market-comunidad.md` (market, interacciones).
-5. Leer `prototipo1/REFERENCIA_CONGELADA.md` (qué no tocar, qué se reusa).
-6. Leer `AGENTS.md` raíz (contexto del ecosistema).
-7. Verificar `Bitácora Debugging.md` para errores ya conocidos antes de implementar.
+2. Leer `Bitácora Debugging.md` (entradas 13–19) para errores resueltos, reglas y arquitectura actual.
+3. Revisar `docs/analisis del mercado y competencia.html` (TAM/SAM/SOM, benchmark vs. DENIMHEAD y roadmap competitivo).
+4. Revisar `docs/PUBLICACION_PRODUCCION.md`, `docs/CHECKLIST_PLAY_STORE_SA.md`, `docs/POLITICA_PRIVACIDAD.md` y `docs/DATA_SAFETY.md`.
+5. Revisar `supabase/migrations/001_initial.sql` (esquema + RLS) e `index.html` (versión autónoma directa en raíz).
+6. Leer `prototipo1/REFERENCIA_CONGELADA.md` (qué no tocar, qué se reusa como referencia histórica).
+7. Consultar **Engram** (`project: denim-fade-tracking`, observaciones `#129`–`#134`+) para contexto vivo.
 
 ---
 
