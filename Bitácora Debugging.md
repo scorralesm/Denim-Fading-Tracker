@@ -265,3 +265,20 @@
 
 **Validación:** `npm run type-check` (`tsc --noEmit` código 0) y validación sintáctica `vm.Script` de `index.html` (128,111 bytes JS OK).
 **Estado:** cerrado.
+
+### 22 — 2026-11-28 — Limpieza de etiquetas redundantes "Eje X" y "Eje Y" en gráficas
+
+**Síntoma / Solicitud del usuario:**
+- Quitar el texto literal "Eje X:" y "Eje Y:" en las gráficas SVG y reportes, dejando únicamente el nombre de las variables y sus unidades (ej. "Actividad realizada", "Tiempo acumulado (horas)", "Modo de almacenamiento", "Tiempo de reposo (días)", "Posturas (cantidad)", "Trimestre (Año-Trimestre)").
+
+**Causa raíz:**
+- Las etiquetas tenían el prefijo "Eje X:" y "Eje Y:" que resultaba redundante visualmente una vez que el usuario ya identifica la orientación de los ejes.
+
+**Fix aplicado:**
+- En `src/components/report/telemetry-charts.tsx` e `index.html`: eliminados los prefijos `Eje Y:` y `Eje X:`, manteniendo el nombre completo de la variable y sus unidades.
+- En `src/lib/export-report.ts`: simplificados los títulos de secciones en la exportación HTML independiente.
+- En `docs/analisis del mercado y competencia.html` y `src/app/guide/page.tsx`: ajustados los textos y la gráfica comparativa eliminando los prefijos redundantes.
+- En `PLAN_DE_ACCION.md`: actualizada la regla #9 reflejando que es suficiente con el nombre y unidades de los ejes.
+
+**Validación:** `npm run type-check` (`tsc --noEmit`) y validación sintáctica `vm.Script` de `index.html` exitosas.
+**Estado:** cerrado.

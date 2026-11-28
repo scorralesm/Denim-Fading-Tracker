@@ -59,7 +59,7 @@ const GUIDE_SECTIONS = [
     icon: BarChart3,
     title: "6. Gráficas con Ejes Explícitos y Exportación PDF / HTML",
     points: [
-      "En Bitácora & Fade visualizas 3 gráficas de telemetría con nombres explícitos y unidades en Eje X y Eje Y: Horas por actividad, Días por modo de almacenamiento y Ritmo trimestral de posturas.",
+      "En Bitácora & Fade visualizas 3 gráficas de telemetría con nombres explícitos y unidades en cada eje: Horas por actividad, Días por modo de almacenamiento y Ritmo trimestral de posturas.",
       "Puedes imprimir o guardar como PDF limpio (@media print) o descargar un archivo HTML autónomo con tus métricas, gráficas y fotografías.",
     ],
   },

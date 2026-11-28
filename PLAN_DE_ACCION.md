@@ -68,7 +68,7 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
    - b) Actualizar la **Bitácora Debugging.md** con lo hecho, fallos encontrados, fixes aplicados y evidencia verificable.
    - c) Actualizar **PLAN_DE_ACCION.md** si cambió algún entregable, regla o fase.
    - d) **Git:** esperar a que el usuario indique explícitamente cuándo hacer commit/push al repositorio remoto (salvo que lo pida en el mismo mensaje).
-9. **Gráficas con ejes explícitos**: toda gráfica en reportería o telemetría debe mostrar explícitamente los nombres y unidades de las variables en el **Eje X** y el **Eje Y**.
+9. **Gráficas con nombres de ejes claros**: toda gráfica en reportería o telemetría debe mostrar explícitamente el nombre de la variable y sus unidades en cada eje, sin necesidad del texto redundante "Eje X:" o "Eje Y:".
 
 ---
 

@@ -98,21 +98,21 @@ export function downloadHtmlReport(params: {
   </div>
 
   <div class="card">
-    <h3>Horas por actividad (Eje Y: Actividad · Eje X: Horas)</h3>
+    <h3>Horas por actividad</h3>
     <table><thead><tr><th>Actividad</th><th>Horas</th><th>Posturas</th></tr></thead><tbody>
       ${activityStats.map((s) => `<tr><td>${esc(activityLabels[s.key] || s.key)}</td><td>${s.hours}h</td><td>${s.wears}</td></tr>`).join("") || "<tr><td colspan='3'>Sin registros</td></tr>"}
     </tbody></table>
   </div>
 
   <div class="card">
-    <h3>Ritmo por trimestre (Eje X: Trimestre · Eje Y: Posturas)</h3>
+    <h3>Ritmo por trimestre</h3>
     <table><thead><tr><th>Trimestre</th><th>Posturas</th><th>Horas</th></tr></thead><tbody>
       ${quarterlyPace.map((q) => `<tr><td>${esc(q.label)}</td><td>${q.wears}</td><td>${q.hours}h</td></tr>`).join("") || "<tr><td colspan='3'>Sin registros</td></tr>"}
     </tbody></table>
   </div>
 
   <div class="card">
-    <h3>Almacenamiento (Eje X: Modo · Eje Y: Días)</h3>
+    <h3>Almacenamiento</h3>
     <table><thead><tr><th>Modo</th><th>Días acumulados</th></tr></thead><tbody>
       <tr><td>Guindado / colgado</td><td>${storageTotals.guindado || 0}d</td></tr>
       <tr><td>Doblado 3-Fold</td><td>${storageTotals.doblado || 0}d</td></tr>

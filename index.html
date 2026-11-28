@@ -1929,9 +1929,9 @@
           <text x="${Math.min(532, 162 + w)}" y="${y + 18}" fill="#c86d3b" font-size="11" font-weight="700">${s.hours}h</text>`;
       }).join("");
       return `<svg viewBox="0 0 540 ${svgH}" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
-        <text x="14" y="16" fill="#5b6478" font-size="11" font-weight="700">Eje Y: Actividad realizada</text>
+        <text x="14" y="16" fill="#5b6478" font-size="11" font-weight="700">Actividad realizada</text>
         ${ticks}${bars}
-        <text x="325" y="${activityStats.length * 42 + 58}" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje X: Tiempo acumulado (horas)</text>
+        <text x="325" y="${activityStats.length * 42 + 58}" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Tiempo acumulado (horas)</text>
       </svg>`;
     }
 
@@ -1960,9 +1960,9 @@
           <text x="${x + colW / 2}" y="190" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">${it.label}</text>`;
       }).join("");
       return `<svg viewBox="0 0 500 230" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
-        <text x="-115" y="16" transform="rotate(-90)" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje Y: Tiempo de reposo (días)</text>
+        <text x="-115" y="16" transform="rotate(-90)" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Tiempo de reposo (días)</text>
         ${ticks}${bars}
-        <text x="270" y="218" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje X: Modo de almacenamiento</text>
+        <text x="270" y="218" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Modo de almacenamiento</text>
       </svg>`;
     }
 
@@ -1986,9 +1986,9 @@
           <text x="${x + colW / 2}" y="185" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">${esc(q.label)}</text>`;
       }).join("");
       return `<svg viewBox="0 0 640 225" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
-        <text x="-105" y="16" transform="rotate(-90)" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje Y: Posturas (cantidad)</text>
+        <text x="-105" y="16" transform="rotate(-90)" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Posturas (cantidad)</text>
         ${ticks}${bars}
-        <text x="340" y="213" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje X: Trimestre (Año-Trimestre)</text>
+        <text x="340" y="213" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Trimestre (Año-Trimestre)</text>
       </svg>`;
     }
 
@@ -2870,7 +2870,7 @@ ${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.phot
         [
           "6. Gráficas con Ejes Explícitos, Evolución y Exportación",
           [
-            "Las 3 gráficas SVG muestran explícitamente las variables y unidades del Eje X y Eje Y.",
+            "Las 3 gráficas SVG muestran explícitamente las variables y unidades de cada eje.",
             "Comparativa lado a lado (Estado inicial vs. Más reciente), Galería con Visor Lightbox y exportación a PDF o HTML descargable."
           ]
         ]

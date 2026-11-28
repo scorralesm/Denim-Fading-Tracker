@@ -67,7 +67,7 @@ export function TelemetryCharts({
                 fontSize="11"
                 fontWeight="700"
               >
-                Eje Y: Actividad realizada
+                Actividad realizada
               </text>
 
               {/* Plot gridlines X */}
@@ -155,7 +155,7 @@ export function TelemetryCharts({
                 fontSize="11"
                 fontWeight="700"
               >
-                Eje X: Tiempo acumulado (horas)
+                Tiempo acumulado (horas)
               </text>
             </svg>
           )}
@@ -200,7 +200,7 @@ export function TelemetryCharts({
                 fontSize="11"
                 fontWeight="700"
               >
-                Eje Y: Tiempo de reposo (días)
+                Tiempo de reposo (días)
               </text>
 
               {/* Y gridlines */}
@@ -281,7 +281,7 @@ export function TelemetryCharts({
                 fontSize="11"
                 fontWeight="700"
               >
-                Eje X: Modo de almacenamiento
+                Modo de almacenamiento
               </text>
             </svg>
           )}
@@ -320,7 +320,7 @@ export function TelemetryCharts({
               fontSize="11"
               fontWeight="700"
             >
-              Eje Y: Posturas (cantidad)
+              Posturas (cantidad)
             </text>
 
             {[0, 0.5, 1].map((frac) => {
@@ -401,7 +401,7 @@ export function TelemetryCharts({
               fontSize="11"
               fontWeight="700"
             >
-              Eje X: Trimestre (Año-Trimestre)
+              Trimestre (Año-Trimestre)
             </text>
           </svg>
         )}
