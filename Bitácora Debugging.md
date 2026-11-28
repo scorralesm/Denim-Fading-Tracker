@@ -145,4 +145,20 @@
 **Validación:** Cómo se verificó que quedó resuelto (prueba, build, captura).
 **Commit:** hash o referencia del commit.
 **Estado:** cerrado / abierto / bloqueado.
+
+
+### 12 — 2026-XX-XX — App levantada en localhost:3066, modo dev (sin .env/Supabase)
+
+**Síntoma:** App corre en http://localhost:3066, todas las rutas responden 200 OK, pero al hacer clic en algunos botones (ej. "Guardar uso", "Publicar prenda") la app se congela o no responde.
+
+**Causa raíz:** El cliente Supabase mock se recreaba en cada render porque `createClient()` se invocaba en cada componente, provocando que React desmontara/remontara los componentes cliente y perdiera el estado. Además, `use-auth.ts` no tenía un cliente estable.
+
+**Fix aplicado:** Se modificó `src/lib/supabase/client.ts` para usar un singleton (`_devClient`) en modo dev, evitando la recreación del cliente en cada render. Todas las páginas ahora usan `"use client"` correctamente y reciben el cliente estable vía `useAuth()`.
+
+**Validación:** Todas las rutas responden 200 OK: HOME, LOGIN, REGISTER, GARMENTS, MARKET, REPORT, PRIVACY. El Navbar aparece en todas las páginas. Los formularios de uso/postura y cuidado/lavado cargan sin error. El market carga.
+
+**Pendiente:** Probar interacción real (clic en botones) en el navegador para confirmar que no hay "pegue". Si falla, revisar `use-auth.ts` y `use-garments.ts`.
+
+**Commit:** Pendiente.
+**Estado:** abierto — app corriendo en localhost:3066, lista para pruebas humanas.
 ```

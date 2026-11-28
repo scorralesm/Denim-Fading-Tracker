@@ -8,13 +8,15 @@ function hasSupabaseEnv() {
   );
 }
 
+// Singleton para modo dev: evita recrear el cliente en cada render
+let _devClient: ReturnType<typeof createDevClient> | null = null;
+
 export function createClient() {
-  // Modo desarrollo: si no hay variables de Supabase, usa cliente mock con localStorage
   if (!hasSupabaseEnv()) {
-    console.warn(
-      "[Dev mode] No se configuraron NEXT_PUBLIC_SUPABASE_URL / ANON_KEY. Usando cliente mock con localStorage."
-    );
-    return createDevClient();
+    if (!_devClient) {
+      _devClient = createDevClient();
+    }
+    return _devClient;
   }
 
   return createBrowserClient(

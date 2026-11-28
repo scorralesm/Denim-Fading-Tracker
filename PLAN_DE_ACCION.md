@@ -2,7 +2,7 @@ siga# Plan de Acción — Denim SA (Sistema Online de Seguimiento de Prendas)
 
 > Proyecto: `C:/Users/final/AA_PROYECTOS IA/Denim fade Traking/prototipo2/`
 > Sociedad: QCI Labs S.A. (Sociedad Anónima, Costa Rica, Ley N° 3284)
-> Estado: diseño y arquitectura definidos. Listo para implementación.
+> Estado: implementado y corriendo en localhost:3066 (modo dev, sin Supabase vinculado). Listo para pruebas humanas y vinculación de Supabase.
 > Contrato de continuación: este documento permite que cualquier modelo de IA retome el trabajo sin perder contexto.
 
 ---
@@ -43,12 +43,12 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 |------|-------|--------|------------|
 | F1 | Estructura de carpetas y archivos base (Next.js 16 + Supabase + Capacitor) | ✅ Hecho | `prototipo2/` completo |
 | F2 | Migración SQL `001_initial.sql` con RLS en Supabase | ✅ Hecho | `supabase/migrations/001_initial.sql` |
-| F3 | Pantalla de login / registro con Supabase Auth | ⏳ Pendiente | `src/app/(auth)/` |
-| F4 | Ficha de prenda (alta, edición, listado) con combobox de marcas | ⏳ Pendiente | `src/components/garments/` |
-| F5 | Registro de uso (posturas), cuidado/lavado, reportería | ⏳ Pendiente | `src/app/(dashboard)/` |
-| F6 | Market / Comunidad de prendas | ⏳ Pendiente | `src/components/market/` |
+| F3 | Pantalla de login / registro con Supabase Auth | ✅ Hecho (modo dev) | `src/app/login/page.tsx`, `src/app/register/page.tsx` |
+| F4 | Ficha de prenda (alta, edición, listado) con combobox de marcas | ✅ Hecho (modo dev) | `src/components/garments/` |
+| F5 | Registro de uso (posturas), cuidado/lavado, reportería | ✅ Hecho (modo dev) | `src/app/report/page.tsx`, `src/components/garments/` |
+| F6 | Market / Comunidad de prendas | ✅ Hecho (modo dev) | `src/components/market/` |
 | F7 | Capacitor: Android + iOS, Play Billing / StoreKit | ⏳ Pendiente | `android/`, `ios/` |
-| F8 | Política de privacidad + Data Safety para Google Play | ⏳ Pendiente | `docs/` o raíz |
+| F8 | Política de privacidad + Data Safety para Google Play | ✅ Hecho | `docs/POLITICA_PRIVACIDAD.md`, `docs/DATA_SAFETY.md` |
 | F9 | Verificación de identidad organizacional de QCI Labs S.A. en Play Console (escritura de constitución, representante autorizado) + perfil de pagos de comercio (merchant account) con cuenta bancaria a nombre de la S.A. | ⏳ Pendiente | — |
 | F10 | Publicación en producción (QCI Labs S.A. como titular legal de la app en tiendas) | ⏳ Pendiente | — |
 
