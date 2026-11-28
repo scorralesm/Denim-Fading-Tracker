@@ -1,0 +1,96 @@
+siga# Plan de Acción — Denim SA (Sistema Online de Seguimiento de Prendas)
+
+> Proyecto: `C:/Users/final/AA_PROYECTOS IA/Denim fade Traking/prototipo2/`
+> Sociedad: QCI Labs S.A. (Sociedad Anónima, Costa Rica, Ley N° 3284)
+> Estado: diseño y arquitectura definidos. Listo para implementación.
+> Contrato de continuación: este documento permite que cualquier modelo de IA retome el trabajo sin perder contexto.
+
+---
+
+## 1. Contexto y decisiones tomadas
+
+| Punto | Decisión |
+|-------|----------|
+| Prototipo anterior | `prototipo1/` queda **congelado como referencia** (offline, IndexedDB, sin backend). No se toca más. |
+| Nuevo proyecto | `prototipo2/` — app **online** con Supabase + Auth, despliegue tipo Vercel, mobile con Capacitor. |
+| Autenticación y seguridad | Top / más cautelosa posible: MFA, RLS estricto por `user_id`, firmas de URL temporales para fotos, cookies Secure/HttpOnly/SameSite, CSP sin `unsafe-inline`, rate limiting, auditoría. |
+| Modelo de prendas | Pantalón, Jacket (denim/cuero/canvas/otro), Denim Shirt, Otro. Cada uno con combobox de marcas cotizadas (`garment_brands`) + opción "Otra". |
+| Market / Comunidad | `market_listings`, `market_interactions`, `user_follows`. RLS estricto. Fotos privadas. |
+| Boots / patina tracking | **Opción B elegida**: app/módulo aparte para monetizar separado. No se integra en esta app (evita recarga y dos nichos distintos). |
+| Monetización | Google Play Store (Android) + Mac App Store (iOS). Instalable gratuito visible en tienda; redirige al registro en línea. Compra Pro/Lifetime vía Play Billing / StoreKit, sincronizada a Supabase. |
+| Sociedad anónima | **Constitución confirmada** (QCI Labs S.A., Costa Rica, Ley N° 3284). Base legal: `https://github.com/syntax-hq/ConformacionSA` (hoja de ruta, plan de negocios, plan sociedad y desarrollo). La cuenta de desarrollador de Google Play / Apple y los contratos de Supabase/Vercel están a nombre de la S.A. |
+| Memoria | Archivos `.md` locales + **Engram** (memoria persistente, id 112-114) y **Bitácora Debugging.md** en paralelo. |
+
+---
+
+## 2. Arquitectura objetivo (resumen)
+
+```
+Frontend:  Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, shadcn/ui
+Backend:   Supabase (PostgreSQL + Auth con MFA + Storage privado + RLS estricto)
+Despliegue: Vercel (web), Capacitor (iOS + Android WebView)
+Pagos:     Google Play Billing (Android) / StoreKit (iOS) → valida recibo → plan en Supabase
+IA opcional: Groq / OpenRouter (igual que el trabajo CORTEX-MSC)
+```
+
+Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, `wear_events`, `care_events`, `storage_lapses`, `market_listings`, `market_interactions`, `user_follows`, `audit_log`.
+
+---
+
+## 3. Hoja de ruta de implementación
+
+| Fase | Tarea | Estado | Entregable |
+|------|-------|--------|------------|
+| F1 | Estructura de carpetas y archivos base (Next.js 16 + Supabase + Capacitor) | ✅ Hecho | `prototipo2/` completo |
+| F2 | Migración SQL `001_initial.sql` con RLS en Supabase | ✅ Hecho | `supabase/migrations/001_initial.sql` |
+| F3 | Pantalla de login / registro con Supabase Auth | ⏳ Pendiente | `src/app/(auth)/` |
+| F4 | Ficha de prenda (alta, edición, listado) con combobox de marcas | ⏳ Pendiente | `src/components/garments/` |
+| F5 | Registro de uso (posturas), cuidado/lavado, reportería | ⏳ Pendiente | `src/app/(dashboard)/` |
+| F6 | Market / Comunidad de prendas | ⏳ Pendiente | `src/components/market/` |
+| F7 | Capacitor: Android + iOS, Play Billing / StoreKit | ⏳ Pendiente | `android/`, `ios/` |
+| F8 | Política de privacidad + Data Safety para Google Play | ⏳ Pendiente | `docs/` o raíz |
+| F9 | Verificación de identidad organizacional de QCI Labs S.A. en Play Console (escritura de constitución, representante autorizado) + perfil de pagos de comercio (merchant account) con cuenta bancaria a nombre de la S.A. | ⏳ Pendiente | — |
+| F10 | Publicación en producción (QCI Labs S.A. como titular legal de la app en tiendas) | ⏳ Pendiente | — |
+
+---
+
+## 4. Reglas de oro (para no volver a cometer errores)
+
+1. **RLS primero**: cada tabla nueva debe tener políticas de Row Level Security por `user_id` antes de insertar datos.
+2. **Fotos privadas**: bucket privado de Supabase, acceso solo vía signed URL con expiración corta. Nunca fotos públicas.
+3. **Cookies de sesión**: Secure, HttpOnly, SameSite=Strict.
+4. **Validación con Zod**: todas las entradas de usuario validadas en servidor y cliente.
+5. **No exponer secrets**: `.env` nunca se commitea. Solo `.env.example` con placeholders (si la política lo permite).
+6. **IDEs y paridad i18n**: si se añade un idioma, todas las claves deben ser simétricas en todos los idiomas.
+7. **Bitácora de debugging**: registrar cada fallo, causa, fix, commit y evidencia en `Bitácora Debugging.md`.
+8. **Cierre de cada etapa (proceso obligatorio)**: al terminar cualquier etapa de planeación o del ODD:
+   - a) Anotar el cierre en **Engram** (memoria persistente del proyecto) con lo completado, decisión tomada, archivos tocados y estado.
+   - b) Pedir **confirmación al usuario** antes de continuar a la siguiente etapa.
+   - c) Actualizar al día la **Bitácora Debugging.md** con lo hecho, fallos encontrados, fixes aplicados y commits/evidencia.
+   - d) Marcar la tarea correspondiente como `done` en el plan y el todo list.
+
+---
+
+## 5. Cómo retomar este trabajo (cualquier modelo de IA)
+
+1. Leer este archivo `PLAN_DE_ACCION.md`.
+2. Leer `odd/tasks/denim-sa-arquitectura-objetivo.md` (stack, seguridad, modelo de datos).
+3. Leer `odd/tasks/denim-sa-modelo-prendas.md` (tipos de prenda, campos, marcas).
+4. Leer `odd/tasks/denim-sa-market-comunidad.md` (market, interacciones).
+5. Leer `prototipo1/REFERENCIA_CONGELADA.md` (qué no tocar, qué se reusa).
+6. Leer `AGENTS.md` raíz (contexto del ecosistema).
+7. Verificar `Bitácora Debugging.md` para errores ya conocidos antes de implementar.
+
+---
+
+## 6. Siguiente paso inmediato — Vincular Supabase y probar en localhost
+
+1. Crear proyecto en Supabase (supabase.com).
+2. Ejecutar `supabase/migrations/001_initial.sql` en el editor SQL de Supabase.
+3. Crear archivo `.env` en la raíz de `prototipo2/` con:
+   - NEXT_PUBLIC_SUPABASE_URL=<tu_url>
+   - NEXT_PUBLIC_SUPABASE_ANON_KEY=<tu_clave_anon>
+4. Reiniciar `npm run dev` en `localhost:3000`.
+5. Probar login/registro, crear prenda, market, reporte.
+6. `npm run type-check` y `npm run build`.
+7. Commit del código.
