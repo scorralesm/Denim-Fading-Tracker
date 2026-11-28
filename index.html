@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Denim SA — Bitácora Selvedge & Market | QCI S.A.</title>
+  <link rel="icon" type="image/png" href="Q.png" />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --fg: #0f172a;
+      --muted: #f1ede6;
+      --muted-fg: #5b6478;
+      --primary: #142444;
+      --primary-fg: #fcfaf7;
+      --copper: #c86d3b;
+      --copper-light: #e08a5a;
+      --selvedge: #c92a2a;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --sky: #0369a1;
+      --sky-bg: #e0f2fe;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --border: #e4ded4;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 14px 34px rgba(13, 23, 46, 0.16);
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      --font-serif: Georgia, Cambria, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Selvedge ticker & Navbar */
+    .top-ribbon {
+      height: 4px;
+      background: linear-gradient(90deg, #0d172e 0%, #c92a2a 50%, #c86d3b 100%);
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+
+    .brand-q {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-q img { width: 100%; height: 100%; object-fit: contain; }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.18rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--muted-fg);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.14);
+      color: #92400e;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      text-transform: uppercase;
+    }
+
+    .badge-selvedge {
+      background: rgba(201, 42, 42, 0.1);
+      color: var(--selvedge);
+      border: 1px solid rgba(201, 42, 42, 0.28);
+    }
+
+    .badge-indigo {
+      background: rgba(20, 36, 68, 0.1);
+      color: var(--primary);
+    }
+
+    .badge-emerald {
+      background: var(--emerald-bg);
+      color: #065f46;
+      border: 1px solid rgba(5, 150, 105, 0.28);
+    }
+
+    .badge-sky {
+      background: var(--sky-bg);
+      color: var(--sky);
+      border: 1px solid rgba(3, 105, 161, 0.25);
+    }
+
+    .badge-muted {
+      background: var(--muted);
+      color: var(--muted-fg);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted-fg);
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--muted);
+      color: var(--fg);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      box-shadow: var(--shadow);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pro-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(200, 109, 59, 0.14);
+      color: var(--copper);
+      border: 1px solid rgba(200, 109, 59, 0.34);
+      transition: background 0.15s;
+    }
+
+    .pro-pill:hover { background: rgba(200, 109, 59, 0.24); }
+
+    /* Surfaces & Selvedge Edge */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .selvedge-edge {
+      padding-left: 26px !important;
+    }
+
+    .selvedge-edge::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        #ffffff 32%,
+        #c92a2a 32%,
+        #c92a2a 68%,
+        #ffffff 68%,
+        #ffffff 100%
+      );
+      border-right: 1px solid rgba(15, 23, 42, 0.14);
+    }
+
+    .denim-texture {
+      background-color: #111d38;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.035) 0px,
+          rgba(255, 255, 255, 0.035) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        radial-gradient(circle at 82% 18%, rgba(59, 89, 152, 0.38), transparent 55%),
+        radial-gradient(circle at 14% 86%, rgba(200, 109, 59, 0.22), transparent 46%);
+      color: #fff;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      box-shadow: var(--shadow);
+    }
+    .btn-primary:hover { opacity: 0.92; }
+
+    .btn-copper {
+      background: var(--copper);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+    .btn-copper:hover { filter: brightness(1.06); }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--muted); }
+
+    .btn-ghost-danger {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--muted-fg);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost-danger:hover {
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.4);
+      background: var(--danger-bg);
+    }
+
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; border-radius: 8px; }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.07);
+      font-size: 0.76rem;
+      color: #fde68a;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4vw, 3.45rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span { color: var(--copper-light); }
+
+    .hero p.lead {
+      color: #cbd5e1;
+      font-size: 1.04rem;
+      max-width: 540px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .hero-trust {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .hero-card {
+      background: rgba(9, 15, 31, 0.76);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .kpi-mini {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--copper), #fbbf24);
+    }
+
+    /* Sections & Grids */
+    .section { padding: 42px 0; flex: 1; }
+    .eyebrow {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--copper);
+      margin-bottom: 4px;
+    }
+    .page-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3vw, 2.3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    /* Forms */
+    .form-card { padding: 26px; margin-bottom: 26px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 0.84rem; font-weight: 600; color: var(--fg); }
+    .input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(20, 36, 68, 0.12);
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .choice-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: all 0.15s;
+    }
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: rgba(20, 36, 68, 0.06);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .choice-btn strong { display: block; font-size: 0.88rem; color: var(--fg); }
+    .choice-btn span { display: block; font-size: 0.75rem; color: var(--muted-fg); }
+
+    .fieldset-box {
+      border: 1px solid var(--border);
+      background: rgba(241, 237, 230, 0.45);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .fieldset-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted-fg);
+      margin-bottom: 12px;
+    }
+
+    /* Tabs & Filter Pills */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .pill-filter {
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--muted);
+      color: var(--muted-fg);
+    }
+    .pill-filter.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Timeline items */
+    .timeline-item {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    /* Market Card */
+    .mkt-swatch {
+      padding: 22px 20px;
+    }
+    .mkt-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 14px;
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 90;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      border-left: 4px solid var(--copper);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(9, 15, 31, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      padding: 26px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      padding: 32px 0;
+      margin-top: 56px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 0.78rem;
+      color: var(--muted-fg);
+    }
+    .qci-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .qci-box img { height: 30px; width: auto; object-fit: contain; }
+
+    @media (max-width: 860px) {
+      .hero-grid, .grid-2, .grid-3, .grid-4, .form-row, .form-row-3 {
+        grid-template-columns: 1fr;
+      }
+      .navbar-inner { height: auto; padding: 12px 0; flex-direction: column; align-items: stretch; }
+      .nav-links { justify-content: center; }
+      .nav-right { justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-ribbon"></div>
+
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <div class="brand" onclick="navigate('home')">
+        <div class="brand-q">
+          <img src="Q.png" alt="Sello de Calidad QCI S.A." />
+        </div>
+        <div>
+          <div class="brand-title">
+            Denim SA
+            <span style="font-family:var(--font-sans);font-size:0.65rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-fg);">by QCI S.A.</span>
+            <span class="badge badge-amber">Local Directo</span>
+          </div>
+          <div class="brand-sub">Selvedge &amp; Raw Fade Tracker</div>
+        </div>
+      </div>
+
+      <nav class="nav-links" id="mainNav">
+        <button class="nav-btn active" data-route="home" onclick="navigate('home')">Inicio</button>
+        <button class="nav-btn" data-route="garments" onclick="navigate('garments')">Mis Prendas</button>
+        <button class="nav-btn" data-route="report" onclick="navigate('report')">Bitácora &amp; Fade</button>
+        <button class="nav-btn" data-route="market" onclick="navigate('market')">Market</button>
+        <button class="nav-btn" data-route="privacy" onclick="navigate('privacy')">Privacidad</button>
+      </nav>
+
+      <div class="nav-right" id="authBar"></div>
+    </div>
+  </header>
+
+  <main id="appRoot"></main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div class="qci-box">
+          <img src="QCI.jpeg" alt="QCI S.A." />
+        </div>
+        <div>
+          <strong style="color:var(--fg);display:block;">Denim SA — Un producto oficial de QCI S.A.</strong>
+          <span>Sociedad Anónima constituida en Costa Rica (Ley N° 3284) · Sello de Calidad QCI</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:18px;">
+        <a href="#privacy" onclick="navigate('privacy');return false;">Política de Privacidad</a>
+        <a href="#garments" onclick="navigate('garments');return false;">Mis Prendas</a>
+        <a href="#market" onclick="navigate('market');return false;">Market</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Pro Modal -->
+  <div class="modal-backdrop" id="proModal" onclick="if(event.target===this)closeProModal()">
+    <div class="card modal-card selvedge-edge">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+        <div>
+          <span class="eyebrow">Denim SA Lifetime</span>
+          <h2 style="font-family:var(--font-serif);font-size:1.45rem;">Licencia Vitalicia PRO</h2>
+        </div>
+        <button class="btn-ghost-danger" onclick="closeProModal()">✕</button>
+      </div>
+      <ul style="list-style:none;display:grid;gap:8px;font-size:0.88rem;color:var(--muted-fg);margin-bottom:18px;">
+        <li>✓ Prendas activas y archivadas ilimitadas en tu armario</li>
+        <li>✓ Publicación directa en el Market comunitario</li>
+        <li>✓ Bitácora con timelines separados de posturas y lavados</li>
+        <li>✓ Pago único Lifetime — cero suscripciones mensuales</li>
+      </ul>
+      <div style="background:var(--emerald-bg);border:1px solid rgba(5,150,105,0.3);border-radius:10px;padding:10px 12px;font-size:0.8rem;color:#065f46;margin-bottom:16px;">
+        En este entorno local de pruebas tenés el <strong>Plan PRO activado</strong> sin restricciones.
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--border);font-size:0.74rem;color:var(--muted-fg);">
+        <img src="Q.png" alt="Calidad QCI S.A." style="width:28px;height:28px;border-radius:6px;border:1px solid var(--border);padding:2px;background:#fff;object-fit:contain;" />
+        <span><strong>QCI S.A.</strong> — Pagos oficiales procesados por Google Play Store y Apple App Store.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    // Shared localStorage keys compatible with Next.js dev-client.ts
+    const STORAGE_PREFIX = "denim_dev_";
+    const SEED_KEY = "denim_dev_seeded_v2";
+    const USER_KEY = "denim_dev_active_user";
+
+    const BRANDS = [
+      { id: "br-ih", nombre: "Iron Heart", pais_origen: "Japón", categoria: "denim" },
+      { id: "br-mom", nombre: "Momotaro Jeans", pais_origen: "Japón", categoria: "denim" },
+      { id: "br-sam", nombre: "Samurai Jeans", pais_origen: "Japón", categoria: "denim" },
+      { id: "br-pbj", nombre: "Pure Blue Japan", pais_origen: "Japón", categoria: "denim" },
+      { id: "br-oni", nombre: "ONI Denim", pais_origen: "Japón", categoria: "denim" },
+      { id: "br-sda", nombre: "Studio D'Artisan", pais_origen: "Japón", categoria: "denim" },
+      { id: "br-sc", nombre: "Sugar Cane", pais_origen: "Japón", categoria: "denim" },
+      { id: "br-fhn", nombre: "The Flat Head", pais_origen: "Japón", categoria: "denim" },
+      { id: "br-nf", nombre: "Naked & Famous", pais_origen: "Canadá", categoria: "denim" },
+      { id: "br-3s", nombre: "3sixteen", pais_origen: "EE.UU.", categoria: "denim" },
+      { id: "br-rg", nombre: "Rogue Territory", pais_origen: "EE.UU.", categoria: "denim" },
+      { id: "br-lvc", nombre: "Levi's Vintage Clothing", pais_origen: "EE.UU.", categoria: "denim" },
+      { id: "br-nud", nombre: "Nudie Jeans", pais_origen: "Suecia", categoria: "denim" },
+      { id: "br-apc", nombre: "A.P.C.", pais_origen: "Francia", categoria: "denim" },
+      { id: "br-tcb", nombre: "TCB Jeans", pais_origen: "Japón", categoria: "jacket" },
+      { id: "br-fil", nombre: "Filson", pais_origen: "EE.UU.", categoria: "jacket" },
+      { id: "br-sch", nombre: "Schott NYC", pais_origen: "EE.UU.", categoria: "jacket" },
+      { id: "br-ues", nombre: "UES", pais_origen: "Japón", categoria: "denim_shirt" },
+      { id: "br-freenote", nombre: "Freenote Cloth", pais_origen: "EE.UU.", categoria: "denim_shirt" },
+      { id: "br-orslow", nombre: "orSlow", pais_origen: "Japón", categoria: "otro" }
+    ];
+
+    const ACTIVIDADES = [
+      { value: "office", label: "Oficina / Escritorio" },
+      { value: "walk", label: "Caminata urbana" },
+      { value: "biking", label: "Bicicleta / Commute" },
+      { value: "moto", label: "Motocicleta" },
+      { value: "hike", label: "Senderismo / Montaña" },
+      { value: "conduciendo", label: "Conduciendo vehículo" },
+      { value: "carpinteria", label: "Taller / Carpintería" },
+      { value: "mecanico", label: "Mecánica" },
+      { value: "jardin", label: "Jardín / Tareas pesadas" },
+      { value: "skate", label: "Skateboarding" },
+      { value: "custom", label: "Otra actividad…" }
+    ];
+
+    const CARE_METODOS = [
+      { value: "soaking", label: "Soaking / Remojo", desc: "Inmersión sin agitación" },
+      { value: "tina", label: "Tina a mano", desc: "Lavado suave del revés" },
+      { value: "lavadora", label: "Lavadora delicado", desc: "Ciclo suave sin secadora" },
+      { value: "cepillado", label: "Cepillado en seco", desc: "Crin de caballo contra polvo" },
+      { value: "trapo_humedo", label: "Trapo húmedo", desc: "Limpieza puntual localizada" },
+      { value: "trapo_seco", label: "Trapo seco", desc: "Mantenimiento superficial" }
+    ];
+
+    const DEMO_GARMENTS = [
+      {
+        id: "dev-garment-001",
+        user_id: "dev-user-001",
+        tipo: "pantalon",
+        subtipo_jacket: null,
+        marca: "Iron Heart",
+        marca_otra: null,
+        modelo: "IH-634S 21oz Straight",
+        color: "Índigo profundo",
+        fecha_inicio: "2026-03-15",
+        tipo_mezclilla: "RAW",
+        gramaje_valor: 21,
+        gramaje_unidad: "oz",
+        selvedge: true,
+        bragueta: "buttonfly",
+        pre_lavado: false,
+        talla_cintura: "W32",
+        talla_largo: "L34",
+        estado: "activo",
+        created_at: "2026-03-15T12:00:00Z"
+      },
+      {
+        id: "dev-garment-002",
+        user_id: "dev-user-001",
+        tipo: "jacket",
+        subtipo_jacket: "denim",
+        marca: "TCB Jeans",
+        marca_otra: null,
+        modelo: "50's Jacket Type II 13.5oz",
+        color: "Índigo Zimbabwe",
+        fecha_inicio: "2026-06-02",
+        tipo_mezclilla: "RAW",
+        gramaje_valor: 13.5,
+        gramaje_unidad: "oz",
+        selvedge: true,
+        bragueta: "buttonfly",
+        pre_lavado: true,
+        talla_cintura: null,
+        talla_largo: null,
+        estado: "en_pausa",
+        created_at: "2026-06-02T10:00:00Z"
+      }
+    ];
+
+    const DEMO_WEARS = [
+      {
+        id: "dev-wear-001",
+        garment_id: "dev-garment-001",
+        fecha: "2026-11-26",
+        duracion_min: 630,
+        actividades: [
+          { actividad: "office", actividad_custom: "", h: 8, m: 30 },
+          { actividad: "walk", actividad_custom: "", h: 2, m: 0 }
+        ],
+        almacenamiento_modo: "guindado",
+        ventilador: true,
+        ventilador_horas_dia: 120,
+        created_at: "2026-11-26T20:00:00Z"
+      },
+      {
+        id: "dev-wear-002",
+        garment_id: "dev-garment-001",
+        fecha: "2026-11-24",
+        duracion_min: 540,
+        actividades: [
+          { actividad: "office", actividad_custom: "", h: 7, m: 0 },
+          { actividad: "moto", actividad_custom: "", h: 2, m: 0 }
+        ],
+        almacenamiento_modo: "guindado",
+        ventilador: false,
+        ventilador_horas_dia: 0,
+        created_at: "2026-11-24T19:30:00Z"
+      }
+    ];
+
+    const DEMO_CARES = [
+      {
+        id: "dev-care-001",
+        garment_id: "dev-garment-001",
+        fecha: "2026-10-12",
+        metodo: "soaking",
+        centrifugado: false,
+        vinagre: true,
+        aditivo: "Samurai Thunder Soap",
+        observaciones: "Primer remojo tibio 45 min en tina, secado a la sombra colgado de presillas.",
+        dias_acumulados: 95,
+        created_at: "2026-10-12T15:00:00Z"
+      },
+      {
+        id: "dev-care-002",
+        garment_id: "dev-garment-001",
+        fecha: "2026-11-15",
+        metodo: "cepillado",
+        centrifugado: false,
+        vinagre: false,
+        aditivo: null,
+        observaciones: "Cepillado en seco con crin de caballo para retirar polvo en orillo selvedge.",
+        dias_acumulados: 120,
+        created_at: "2026-11-15T17:00:00Z"
+      }
+    ];
+
+    const DEMO_MARKET = [
+      {
+        id: "dev-mkt-001",
+        seller_user_id: "dev-seller-tokyo",
+        tipo: "pantalon",
+        marca: "Pure Blue Japan",
+        modelo: "XX-019 18oz Double Indigo Relaxed Tapered",
+        talla: "W33 L34",
+        estado_prenda: "usado_poco",
+        precio: 245,
+        moneda: "USD",
+        condicion: "Solo 18 posturas de oficina y 1 cold soak inicial. Textura slubby intacta con tono eléctrico empezando a asomar.",
+        ubicacion: "San José, Costa Rica",
+        envio: true,
+        estado: "activo",
+        created_at: "2026-11-25T14:20:00Z"
+      },
+      {
+        id: "dev-mkt-002",
+        seller_user_id: "dev-seller-osaka",
+        tipo: "jacket",
+        marca: "Rogue Territory",
+        modelo: "Supply Jacket 15oz Proprietary Selvedge",
+        talla: "L",
+        estado_prenda: "usado",
+        precio: 195,
+        moneda: "USD",
+        condicion: "Honeycombs en codos bien definidos, sin roturas ni desgastes estructurales. 2 lavados a mano.",
+        ubicacion: "Heredia, Costa Rica",
+        envio: true,
+        estado: "activo",
+        created_at: "2026-11-22T09:10:00Z"
+      },
+      {
+        id: "dev-mkt-003",
+        seller_user_id: "dev-user-001",
+        tipo: "denim_shirt",
+        marca: "UES",
+        modelo: "501654 Heavy Indigo Tricotine Shirt 15.5oz",
+        talla: "3 (M/L)",
+        estado_prenda: "nuevo",
+        precio: 210,
+        moneda: "USD",
+        condicion: "Nueva con etiquetas, botones de nuez de palma.",
+        ubicacion: "Escazú, Costa Rica",
+        envio: true,
+        estado: "activo",
+        created_at: "2026-11-18T16:45:00Z"
+      }
+    ];
+
+    function genId() {
+      return "dev_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function readTable(name) {
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + name);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter(Boolean) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeTable(name, rows) {
+      try {
+        localStorage.setItem(STORAGE_PREFIX + name, JSON.stringify(rows.filter(Boolean)));
+      } catch {}
+    }
+
+    function initData() {
+      if (!localStorage.getItem(SEED_KEY)) {
+        if (readTable("garments").length === 0) {
+          writeTable("garments", DEMO_GARMENTS);
+          writeTable("wear_events", DEMO_WEARS);
+          writeTable("care_events", DEMO_CARES);
+        }
+        if (readTable("market_listings").length === 0) {
+          writeTable("market_listings", DEMO_MARKET);
+        }
+        localStorage.setItem(SEED_KEY, "1");
+      }
+      if (!localStorage.getItem(USER_KEY)) {
+        localStorage.setItem(USER_KEY, JSON.stringify({
+          id: "dev-user-001",
+          email: "purista@qci.cr",
+          nombre: "Purista Selvedge",
+          plan: "pro"
+        }));
+      }
+    }
+
+    function getUser() {
+      try {
+        const raw = localStorage.getItem(USER_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtDate(d) {
+      if (!d) return "—";
+      const dt = new Date(d);
+      if (isNaN(dt.getTime())) return esc(d);
+      return dt.toLocaleDateString("es-CR", { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function fmtMoney(val, currency) {
+      if (val == null || val === "") return "Consultar";
+      try {
+        return new Intl.NumberFormat("es-CR", { style: "currency", currency: currency || "USD" }).format(Number(val));
+      } catch {
+        return "$" + val + " " + (currency || "USD");
+      }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function openProModal() { document.getElementById("proModal").classList.add("open"); }
+    function closeProModal() { document.getElementById("proModal").classList.remove("open"); }
+
+    // App State
+    const state = {
+      route: "home",
+      garmentFormOpen: false,
+      editingGarmentId: null,
+      garmentDraftTipo: "pantalon",
+      garmentDraftRaw: "RAW",
+      selectedGarmentId: "",
+      reportTab: "timelines",
+      wearActivities: [{ id: "a1", actividad: "office", custom: "", h: 8, m: 30 }],
+      wearStorage: "guindado",
+      wearFan: false,
+      careMethod: "soaking",
+      marketFilter: "all",
+      marketFormOpen: false,
+      marketDetailId: null
+    };
+
+    function renderAuthBar() {
+      const user = getUser();
+      const box = document.getElementById("authBar");
+      if (user) {
+        box.innerHTML = `
+          <button class="pro-pill" onclick="openProModal()">✦ Plan PRO</button>
+          <span style="font-size:0.78rem;color:var(--muted-fg);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(user.nombre || user.email)}</span>
+          <button class="btn-ghost-danger" onclick="handleLogout()">Salir</button>
+        `;
+      } else {
+        box.innerHTML = `
+          <button class="btn btn-outline btn-sm" onclick="navigate('login')">Iniciar sesión</button>
+          <button class="btn btn-primary btn-sm" onclick="navigate('register')">Crear cuenta</button>
+        `;
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(USER_KEY);
+      toast("Sesión cerrada");
+      navigate("login");
+    }
+
+    function navigate(route, extraId) {
+      state.route = route;
+      if (route === "market-detail" && extraId) state.marketDetailId = extraId;
+      if (route === "report" && extraId) state.selectedGarmentId = extraId;
+
+      document.querySelectorAll("#mainNav .nav-btn").forEach((b) => {
+        const r = b.getAttribute("data-route");
+        b.classList.toggle("active", r === route || (route === "market-detail" && r === "market"));
+      });
+      renderAuthBar();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function render() {
+      const root = document.getElementById("appRoot");
+      if (state.route === "home") root.innerHTML = viewHome();
+      else if (state.route === "garments") root.innerHTML = viewGarments();
+      else if (state.route === "report") root.innerHTML = viewReport();
+      else if (state.route === "market") root.innerHTML = viewMarket();
+      else if (state.route === "market-detail") root.innerHTML = viewMarketDetail();
+      else if (state.route === "privacy") root.innerHTML = viewPrivacy();
+      else if (state.route === "login") root.innerHTML = viewLogin();
+      else if (state.route === "register") root.innerHTML = viewRegister();
+    }
+
+    // ==================== VIEWS ====================
+
+    function viewHome() {
+      const garments = readTable("garments");
+      const active = garments.find((g) => g.estado === "activo") || garments[0] || DEMO_GARMENTS[0];
+      const wears = readTable("wear_events").filter((w) => w.garment_id === active.id);
+      const cares = readTable("care_events").filter((c) => c.garment_id === active.id);
+      const totalHrs = (wears.reduce((s, w) => s + (Number(w.duracion_min) || 0), 0) / 60).toFixed(1);
+      const pct = Math.min(100, Math.round((wears.length / 180) * 100));
+
+      return `
+        <section class="denim-texture hero">
+          <div class="container hero-grid">
+            <div>
+              <div class="hero-pill">
+                <span style="width:8px;height:8px;border-radius:50%;background:var(--selvedge);display:inline-block;"></span>
+                Bitácora de evolución para Raw &amp; Selvedge Denim
+              </div>
+              <h1>Cada postura cuenta la historia de tu <span>índigo.</span></h1>
+              <p class="lead">
+                Documentá con precisión artesanal tus jeans de alto gramaje, chaquetas y camisas de mezclilla. Medí horas reales de desgaste, espaciá tus remojos y conectá con coleccionistas en el Market.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-copper" onclick="navigate('garments')">Abrir mi armario →</button>
+                <button class="btn" style="border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.1);color:#fff;" onclick="navigate('report')">Registrar postura hoy</button>
+              </div>
+              <div class="hero-trust">
+                <span>✓ Persistencia inmediata en tu navegador</span>
+                <span style="display:inline-flex;align-items:center;gap:7px;">
+                  <img src="Q.png" alt="QCI" style="width:20px;height:20px;border-radius:4px;background:#fff;padding:2px;" />
+                  Respaldado por QCI S.A.
+                </span>
+              </div>
+            </div>
+
+            <div class="hero-card selvedge-edge">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                <div>
+                  <span style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--copper-light);font-weight:700;">Prenda activa en rotación</span>
+                  <h2 style="font-family:var(--font-serif);font-size:1.45rem;margin-top:2px;">${esc(active.marca)} · ${esc(active.modelo || active.tipo)}</h2>
+                  <p style="font-size:0.78rem;color:#94a3b8;">${active.gramaje_valor ? active.gramaje_valor + (active.gramaje_unidad || "oz") + " · " : ""}${esc(active.tipo_mezclilla || "RAW")} ${active.talla_cintura ? "· " + esc(active.talla_cintura) + " " + esc(active.talla_largo || "") : ""}</p>
+                </div>
+                <span class="badge badge-emerald">En rotación</span>
+              </div>
+
+              <div class="kpi-mini-grid">
+                <div class="kpi-mini">
+                  <div style="font-size:0.7rem;color:#94a3b8;">Posturas</div>
+                  <div style="font-size:1.35rem;font-weight:700;margin-top:2px;">${wears.length}</div>
+                </div>
+                <div class="kpi-mini">
+                  <div style="font-size:0.7rem;color:#94a3b8;">Horas reales</div>
+                  <div style="font-size:1.35rem;font-weight:700;margin-top:2px;">${totalHrs}h</div>
+                </div>
+                <div class="kpi-mini">
+                  <div style="font-size:0.7rem;color:#94a3b8;">Cuidados</div>
+                  <div style="font-size:1.35rem;font-weight:700;color:var(--copper-light);margin-top:2px;">${cares.length}</div>
+                </div>
+              </div>
+
+              <div style="font-size:0.75rem;color:#cbd5e1;display:flex;justify-content:space-between;">
+                <span>Meta clásica primer lavado (180 posturas)</span>
+                <strong style="font-family:var(--font-mono);">${pct}%</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-bar" style="width:${Math.max(6, pct)}%"></div>
+              </div>
+
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:#94a3b8;">
+                <span>Inicio: ${fmtDate(active.fecha_inicio)}</span>
+                <button style="color:var(--copper-light);font-weight:700;" onclick="navigate('report', '${esc(active.id)}')">Ver bitácora completa →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div style="max-width:640px;margin-bottom:28px;">
+              <span class="eyebrow">Diseñado para entusiastas del fade</span>
+              <h2 class="page-title">Todo tu seguimiento selvedge listo con un doble clic</h2>
+            </div>
+            <div class="grid-2">
+              <div class="card selvedge-edge" style="padding:24px;">
+                <h3 style="font-size:1.08rem;margin-bottom:6px;">1. Archivo Técnico de Prendas</h3>
+                <p style="font-size:0.88rem;color:var(--muted-fg);">Registrá jeans selvedge, chaquetas Type I/II/III y camisas pesadas con gramaje exacto (oz o g/m²), corte, tallas W/L y catálogo curado de casas japonesas y americanas.</p>
+              </div>
+              <div class="card selvedge-edge" style="padding:24px;">
+                <h3 style="font-size:1.08rem;margin-bottom:6px;">2. Posturas, Reposo &amp; Ventilación</h3>
+                <p style="font-size:0.88rem;color:var(--muted-fg);">Desglosá cada jornada por actividad (oficina, moto, caminata, taller), horas reales de fricción, modo de colgado o doblado 3-fold y ventilador.</p>
+              </div>
+              <div class="card selvedge-edge" style="padding:24px;">
+                <h3 style="font-size:1.08rem;margin-bottom:6px;">3. Timelines Separados de Lavados</h3>
+                <p style="font-size:0.88rem;color:var(--muted-fg);">Tus soakings, lavados a mano en tina, cepillados con crin y aditivos nunca quedan enterrados entre cientos de posturas diarias.</p>
+              </div>
+              <div class="card selvedge-edge" style="padding:24px;">
+                <h3 style="font-size:1.08rem;margin-bottom:6px;">4. Market Comunitario</h3>
+                <p style="font-size:0.88rem;color:var(--muted-fg);">Publicá, filtrá, guardá favoritos y hacé preguntas directas sobre medidas planas e historial de piezas de mezclilla.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== GARMENTS ====================
+
+    function toggleGarmentForm(editId) {
+      if (editId) {
+        const g = readTable("garments").find((x) => x.id === editId);
+        state.editingGarmentId = editId;
+        state.garmentDraftTipo = g ? g.tipo : "pantalon";
+        state.garmentDraftRaw = g && g.tipo_mezclilla ? g.tipo_mezclilla : "RAW";
+        state.garmentFormOpen = true;
+      } else {
+        state.editingGarmentId = null;
+        state.garmentFormOpen = !state.garmentFormOpen;
+      }
+      render();
+    }
+
+    function setDraftTipo(t) {
+      state.garmentDraftTipo = t;
+      render();
+    }
+
+    function saveGarmentForm(ev) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const brandSel = fd.get("marca");
+      const customBrand = (fd.get("marca_otra") || "").toString().trim();
+      const finalBrand = brandSel === "otra" ? (customBrand || "Marca artesanal") : brandSel;
+
+      const list = readTable("garments");
+      const payload = {
+        tipo: state.garmentDraftTipo,
+        subtipo_jacket: fd.get("subtipo_jacket") || null,
+        marca: finalBrand,
+        marca_otra: brandSel === "otra" ? customBrand : null,
+        modelo: (fd.get("modelo") || "").toString().trim() || null,
+        color: (fd.get("color") || "").toString().trim() || null,
+        fecha_inicio: fd.get("fecha_inicio") || new Date().toISOString().slice(0, 10),
+        tipo_mezclilla: state.garmentDraftRaw,
+        gramaje_valor: fd.get("gramaje_valor") ? Number(fd.get("gramaje_valor")) : null,
+        gramaje_unidad: fd.get("gramaje_unidad") || "oz",
+        selvedge: fd.get("selvedge") === "on",
+        pre_lavado: fd.get("pre_lavado") === "on",
+        bragueta: fd.get("bragueta") || null,
+        talla_cintura: fd.get("talla_cintura") || null,
+        talla_largo: fd.get("talla_largo") || null
+      };
+
+      if (state.editingGarmentId) {
+        const updated = list.map((g) => g.id === state.editingGarmentId ? { ...g, ...payload } : g);
+        writeTable("garments", updated);
+        toast("Ficha de prenda actualizada");
+      } else {
+        const hasActive = list.some((g) => g.estado === "activo");
+        const created = {
+          id: genId(),
+          user_id: getUser()?.id || "dev-user-001",
+          estado: hasActive ? "en_pausa" : "activo",
+          created_at: new Date().toISOString(),
+          ...payload
+        };
+        writeTable("garments", [created, ...list]);
+        toast("Prenda guardada en tu armario");
+      }
+
+      state.garmentFormOpen = false;
+      state.editingGarmentId = null;
+      render();
+    }
+
+    function activateGarment(id) {
+      const next = readTable("garments").map((g) => {
+        if (g.estado === "archivado") return g;
+        return { ...g, estado: g.id === id ? "activo" : "en_pausa" };
+      });
+      writeTable("garments", next);
+      toast("Prenda puesta en rotación activa");
+      render();
+    }
+
+    function archiveGarment(id, restore) {
+      const next = readTable("garments").map((g) =>
+        g.id === id ? { ...g, estado: restore ? "en_pausa" : "archivado" } : g
+      );
+      writeTable("garments", next);
+      toast(restore ? "Prenda restaurada" : "Prenda archivada");
+      render();
+    }
+
+    function viewGarments() {
+      const garments = readTable("garments");
+      const active = garments.find((g) => g.estado === "activo");
+      const editing = state.editingGarmentId ? garments.find((g) => g.id === state.editingGarmentId) : null;
+      const tipoLabels = { pantalon: "Jeans / Pantalón", jacket: "Jacket", denim_shirt: "Denim Shirt", otro: "Prenda" };
+
+      return `
+        <section class="section">
+          <div class="container">
+            <div class="page-header">
+              <div>
+                <span class="eyebrow">Colección Personal</span>
+                <h1 class="page-title">Mis Prendas (${garments.filter((g) => g.estado !== "archivado").length})</h1>
+                <p style="font-size:0.88rem;color:var(--muted-fg);">
+                  ${active ? "En rotación actual: <strong>" + esc(active.marca) + " " + esc(active.modelo || "") + "</strong>" : "Seleccioná una prenda activa para registrar tus posturas."}
+                </p>
+              </div>
+              <button class="btn ${state.garmentFormOpen ? "btn-outline" : "btn-copper"}" onclick="toggleGarmentForm()">
+                ${state.garmentFormOpen ? "✕ Cerrar formulario" : "+ Nueva prenda"}
+              </button>
+            </div>
+
+            ${state.garmentFormOpen ? `
+              <form class="card form-card selvedge-edge" onsubmit="saveGarmentForm(event)">
+                <h2 style="font-family:var(--font-serif);font-size:1.35rem;margin-bottom:14px;">
+                  ${editing ? "Editar ficha de prenda" : "Registrar nueva prenda"}
+                </h2>
+
+                <div class="field">
+                  <label>Categoría de prenda</label>
+                  <div class="choice-grid">
+                    ${[
+                      ["pantalon", "Pantalón / Jeans", "Selvedge, raw, corte clásico"],
+                      ["jacket", "Jacket / Chaqueta", "Type I/II/III, cuero o canvas"],
+                      ["denim_shirt", "Denim Shirt", "Western, workshirt, chambray"],
+                      ["otro", "Otra Prenda", "Overalls, chaleco pesado"]
+                    ].map(([val, lbl, sub]) => `
+                      <button type="button" class="choice-btn ${state.garmentDraftTipo === val ? "selected" : ""}" onclick="setDraftTipo('${val}')">
+                        <strong>${lbl}</strong>
+                        <span>${sub}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label>Marca</label>
+                    <select name="marca" required class="input" onchange="document.getElementById('customBrandWrap').style.display = this.value==='otra' ? 'flex' : 'none'">
+                      <option value="">Seleccionar casa / marca…</option>
+                      ${BRANDS.map((b) => `<option value="${esc(b.nombre)}" ${editing && editing.marca === b.nombre ? "selected" : ""}>${esc(b.nombre)} (${esc(b.pais_origen)})</option>`).join("")}
+                      <option value="otra" ${editing && editing.marca_otra ? "selected" : ""}>Otra / Marca artesanal…</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Fecha de estreno / inicio</label>
+                    <input type="date" name="fecha_inicio" required class="input" value="${esc(editing?.fecha_inicio || new Date().toISOString().slice(0, 10))}" />
+                  </div>
+                </div>
+
+                <div class="field" id="customBrandWrap" style="display:${editing && editing.marca_otra ? "flex" : "none"};">
+                  <label>Nombre de la marca personalizada</label>
+                  <input type="text" name="marca_otra" class="input" placeholder="Ej. Companion Denim, Tanuki…" value="${esc(editing?.marca_otra || "")}" />
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label>Modelo / Corte</label>
+                    <input type="text" name="modelo" class="input" placeholder="Ej. IH-634S, XX-019, 1955 501…" value="${esc(editing?.modelo || "")}" />
+                  </div>
+                  <div class="field">
+                    <label>Tinte / Color</label>
+                    <input type="text" name="color" class="input" placeholder="Ej. Índigo x Índigo, Sulfuro negro…" value="${esc(editing?.color || "")}" />
+                  </div>
+                </div>
+
+                <div class="fieldset-box">
+                  <div class="fieldset-title">Especificaciones de Tejido</div>
+                  <div class="form-row-3" style="margin-bottom:0;align-items:end;">
+                    <div class="field" style="margin-bottom:0;">
+                      <label>Estado del tejido</label>
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <button type="button" class="btn btn-sm ${state.garmentDraftRaw === "RAW" ? "btn-primary" : "btn-outline"}" onclick="state.garmentDraftRaw='RAW';render()">RAW</button>
+                        <button type="button" class="btn btn-sm ${state.garmentDraftRaw === "No RAW" ? "btn-primary" : "btn-outline"}" onclick="state.garmentDraftRaw='No RAW';render()">No RAW</button>
+                      </div>
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                      <label>Gramaje / Peso</label>
+                      <div style="display:flex;gap:8px;">
+                        <input type="number" step="0.5" min="1" name="gramaje_valor" class="input" value="${esc(editing?.gramaje_valor ?? 15)}" />
+                        <select name="gramaje_unidad" class="input" style="width:92px;">
+                          <option value="oz" ${editing?.gramaje_unidad !== "g" ? "selected" : ""}>oz</option>
+                          <option value="g" ${editing?.gramaje_unidad === "g" ? "selected" : ""}>g/m²</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:16px;padding-bottom:10px;flex-wrap:wrap;font-size:0.85rem;font-weight:600;">
+                      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                        <input type="checkbox" name="selvedge" ${editing ? (editing.selvedge ? "checked" : "") : "checked"} /> Orillo Selvedge
+                      </label>
+                      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                        <input type="checkbox" name="pre_lavado" ${editing?.pre_lavado ? "checked" : ""} /> One-wash
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                ${state.garmentDraftTipo === "pantalon" ? `
+                  <div class="form-row-3">
+                    <div class="field">
+                      <label>Cintura (Waist)</label>
+                      <select name="talla_cintura" class="input">
+                        <option value="">Seleccionar…</option>
+                        ${[28,29,30,31,32,33,34,36,38,40,42].map((w) => `<option value="W${w}" ${editing?.talla_cintura === "W"+w ? "selected" : ""}>W${w}</option>`).join("")}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Largo (Inseam)</label>
+                      <select name="talla_largo" class="input">
+                        <option value="">Seleccionar…</option>
+                        ${[28,30,32,34,36,38].map((l) => `<option value="L${l}" ${editing?.talla_largo === "L"+l ? "selected" : ""}>L${l}</option>`).join("")}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Bragueta</label>
+                      <select name="bragueta" class="input">
+                        <option value="buttonfly" ${editing?.bragueta !== "zipper" ? "selected" : ""}>Button-fly (Botones)</option>
+                        <option value="zipper" ${editing?.bragueta === "zipper" ? "selected" : ""}>Zipper-fly (Cremallera)</option>
+                      </select>
+                    </div>
+                  </div>
+                ` : ""}
+
+                <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
+                  <button type="button" class="btn btn-outline" onclick="toggleGarmentForm()">Cancelar</button>
+                  <button type="submit" class="btn btn-copper">${editing ? "Guardar cambios" : "Guardar prenda en armario"}</button>
+                </div>
+              </form>
+            ` : ""}
+
+            ${garments.length === 0 ? `
+              <div class="card" style="padding:48px;text-align:center;">
+                <h3 style="font-family:var(--font-serif);font-size:1.35rem;margin-bottom:6px;">Tu armario selvedge está vacío</h3>
+                <p style="font-size:0.88rem;color:var(--muted-fg);">Creá tu primera prenda con el botón superior para empezar a registrar posturas.</p>
+              </div>
+            ` : `
+              <div class="grid-2">
+                ${garments.map((g) => {
+                  const isActive = g.estado === "activo";
+                  const isArch = g.estado === "archivado";
+                  return `
+                    <div class="card ${g.selvedge ? "selvedge-edge" : ""}" style="padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;${isActive ? "box-shadow:0 0 0 2px var(--primary), var(--shadow);" : ""}${isArch ? "opacity:0.6;" : ""}">
+                      <div>
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px;">
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                            <span style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--copper);">${esc(tipoLabels[g.tipo] || g.tipo)}</span>
+                            ${g.selvedge ? `<span class="badge badge-selvedge">Selvedge</span>` : ""}
+                            ${g.tipo_mezclilla ? `<span class="badge badge-indigo">${esc(g.tipo_mezclilla)}</span>` : ""}
+                          </div>
+                          ${isActive
+                            ? `<span class="badge badge-emerald">● Activa</span>`
+                            : isArch
+                            ? `<span class="badge badge-muted">Archivada</span>`
+                            : `<span class="badge badge-muted">En pausa</span>`}
+                        </div>
+
+                        <h3 style="font-family:var(--font-serif);font-size:1.3rem;">
+                          ${esc(g.marca || "Sin marca")}
+                          ${g.modelo ? `<span style="font-family:var(--font-sans);font-weight:400;font-size:0.96rem;color:var(--muted-fg);"> · ${esc(g.modelo)}</span>` : ""}
+                        </h3>
+
+                        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:0.8rem;color:var(--muted-fg);">
+                          ${g.gramaje_valor ? `<strong style="color:var(--fg);">⚖ ${esc(g.gramaje_valor)} ${esc(g.gramaje_unidad || "oz")}</strong>` : ""}
+                          ${(g.talla_cintura || g.talla_largo) ? `<span>Talla ${esc([g.talla_cintura, g.talla_largo].filter(Boolean).join(" "))}</span>` : ""}
+                          ${g.color ? `<span>${esc(g.color)}</span>` : ""}
+                          <span>Desde ${fmtDate(g.fecha_inicio)}</span>
+                        </div>
+                      </div>
+
+                      <div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <button style="font-size:0.8rem;font-weight:700;color:var(--primary);" onclick="navigate('report', '${esc(g.id)}')">
+                          📊 Bitácora &amp; Posturas →
+                        </button>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                          ${!isArch && !isActive ? `<button class="btn btn-primary btn-sm" onclick="activateGarment('${esc(g.id)}')">Poner en rotación</button>` : ""}
+                          ${!isArch ? `<button class="btn btn-outline btn-sm" onclick="toggleGarmentForm('${esc(g.id)}')">Editar</button>` : ""}
+                          ${isArch
+                            ? `<button class="btn btn-outline btn-sm" onclick="archiveGarment('${esc(g.id)}', true)">Restaurar</button>`
+                            : `<button class="btn-ghost-danger" onclick="archiveGarment('${esc(g.id)}', false)">Archivar</button>`}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== REPORT & TIMELINES ====================
+
+    function addWearRow() {
+      state.wearActivities.push({ id: genId(), actividad: "walk", custom: "", h: 1, m: 0 });
+      render();
+    }
+
+    function removeWearRow(id) {
+      if (state.wearActivities.length <= 1) return;
+      state.wearActivities = state.wearActivities.filter((a) => a.id !== id);
+      render();
+    }
+
+    function updateWearRow(id, key, val) {
+      state.wearActivities = state.wearActivities.map((a) => a.id === id ? { ...a, [key]: val } : a);
+      if (key === "actividad" || key === "h" || key === "m") render();
+    }
+
+    function submitWearEvent(ev) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const totalMin = state.wearActivities.reduce((s, a) => s + Number(a.h || 0) * 60 + Number(a.m || 0), 0);
+      if (totalMin <= 0) {
+        toast("La duración total debe ser mayor a 0 min");
+        return;
+      }
+      const row = {
+        id: genId(),
+        garment_id: state.selectedGarmentId,
+        fecha: fd.get("fecha") || new Date().toISOString().slice(0, 10),
+        duracion_min: totalMin,
+        actividades: state.wearActivities.map((a) => ({
+          actividad: a.actividad,
+          actividad_custom: a.custom || "",
+          h: Number(a.h || 0),
+          m: Number(a.m || 0)
+        })),
+        almacenamiento_modo: state.wearStorage,
+        ventilador: state.wearFan,
+        ventilador_horas_dia: state.wearFan ? Number(fd.get("fan_h") || 2) * 60 : 0,
+        created_at: new Date().toISOString()
+      };
+      writeTable("wear_events", [row, ...readTable("wear_events")]);
+      state.reportTab = "timelines";
+      toast("Postura registrada en la bitácora");
+      render();
+    }
+
+    function deleteWear(id) {
+      writeTable("wear_events", readTable("wear_events").filter((w) => w.id !== id));
+      toast("Postura eliminada");
+      render();
+    }
+
+    function submitCareEvent(ev, daysSince) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const row = {
+        id: genId(),
+        garment_id: state.selectedGarmentId,
+        fecha: fd.get("fecha") || new Date().toISOString().slice(0, 10),
+        metodo: state.careMethod,
+        centrifugado: fd.get("centrifugado") === "on",
+        vinagre: fd.get("vinagre") === "on",
+        aditivo: (fd.get("aditivo") || "").toString().trim() || null,
+        observaciones: (fd.get("observaciones") || "").toString().trim() || null,
+        dias_acumulados: daysSince,
+        created_at: new Date().toISOString()
+      };
+      writeTable("care_events", [row, ...readTable("care_events")]);
+      state.reportTab = "timelines";
+      toast("Cuidado / lavado guardado");
+      render();
+    }
+
+    function deleteCare(id) {
+      writeTable("care_events", readTable("care_events").filter((c) => c.id !== id));
+      toast("Registro de cuidado eliminado");
+      render();
+    }
+
+    function viewReport() {
+      const garments = readTable("garments");
+      if (garments.length === 0) {
+        return `
+          <section class="section">
+            <div class="container">
+              <div class="card" style="padding:48px;text-align:center;">
+                <h2 style="font-family:var(--font-serif);margin-bottom:8px;">Primero registrá una prenda</h2>
+                <p style="font-size:0.9rem;color:var(--muted-fg);margin-bottom:16px;">Necesitás al menos una prenda en tu armario para registrar posturas y lavados.</p>
+                <button class="btn btn-copper" onclick="navigate('garments')">Ir a Mis Prendas</button>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (!state.selectedGarmentId || !garments.some((g) => g.id === state.selectedGarmentId)) {
+        const active = garments.find((g) => g.estado === "activo") || garments[0];
+        state.selectedGarmentId = active.id;
+      }
+
+      const current = garments.find((g) => g.id === state.selectedGarmentId);
+      const wears = readTable("wear_events")
+        .filter((w) => w.garment_id === current.id)
+        .sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+      const cares = readTable("care_events")
+        .filter((c) => c.garment_id === current.id)
+        .sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+
+      const totalMin = wears.reduce((s, w) => s + (Number(w.duracion_min) || 0), 0);
+      const totalHrs = (totalMin / 60).toFixed(1);
+      const avgHrs = wears.length ? (totalMin / 60 / wears.length).toFixed(1) : "0";
+      const waterWashes = cares.filter((c) => ["lavadora", "tina", "soaking"].includes(c.metodo)).length;
+      const dryCares = cares.length - waterWashes;
+      const daysSince = Math.max(1, Math.floor((Date.now() - new Date(current.fecha_inicio).getTime()) / 86400000));
+
+      const draftTotalMin = state.wearActivities.reduce((s, a) => s + Number(a.h || 0) * 60 + Number(a.m || 0), 0);
+
+      return `
+        <section class="section">
+          <div class="container">
+            <div class="page-header">
+              <div>
+                <span class="eyebrow">Analítica de Desgaste &amp; Evolución</span>
+                <h1 class="page-title">Bitácora Selvedge</h1>
+              </div>
+              <div style="min-width:290px;">
+                <label style="display:block;font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted-fg);margin-bottom:4px;">Prenda seleccionada</label>
+                <select class="input" onchange="state.selectedGarmentId=this.value;render()">
+                  ${garments.map((g) => `
+                    <option value="${esc(g.id)}" ${g.id === current.id ? "selected" : ""}>
+                      ${esc(g.marca || g.tipo)} ${g.modelo ? "· " + esc(g.modelo) : ""} ${g.estado === "activo" ? "(Activa)" : ""}
+                    </option>
+                  `).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:26px;">
+              <div class="card selvedge-edge" style="padding:18px;">
+                <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted-fg);">Posturas</div>
+                <div style="font-family:var(--font-serif);font-size:2rem;font-weight:700;margin-top:4px;">${wears.length}</div>
+                <div style="font-size:0.76rem;color:var(--muted-fg);">Jornadas registradas</div>
+              </div>
+              <div class="card" style="padding:18px;">
+                <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted-fg);">Horas de uso</div>
+                <div style="font-family:var(--font-serif);font-size:2rem;font-weight:700;margin-top:4px;">${totalHrs}h</div>
+                <div style="font-size:0.76rem;color:var(--muted-fg);">Promedio ${avgHrs}h / postura</div>
+              </div>
+              <div class="card" style="padding:18px;">
+                <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted-fg);">Lavados / Soaks</div>
+                <div style="font-family:var(--font-serif);font-size:2rem;font-weight:700;margin-top:4px;">${waterWashes}</div>
+                <div style="font-size:0.76rem;color:var(--muted-fg);">+ ${dryCares} cuidados en seco</div>
+              </div>
+              <div class="card" style="padding:18px;">
+                <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted-fg);">Edad en rotación</div>
+                <div style="font-family:var(--font-serif);font-size:2rem;font-weight:700;margin-top:4px;">${daysSince}d</div>
+                <div style="font-size:0.76rem;color:var(--muted-fg);">Inicio ${fmtDate(current.fecha_inicio)}</div>
+              </div>
+            </div>
+
+            <div class="tabs">
+              <button class="btn btn-sm ${state.reportTab === "timelines" ? "btn-primary" : "btn-outline"}" onclick="state.reportTab='timelines';render()">
+                Timelines separados (${wears.length + cares.length})
+              </button>
+              <button class="btn btn-sm ${state.reportTab === "wear" ? "btn-copper" : "btn-outline"}" onclick="state.reportTab='wear';render()">
+                + Registrar Postura
+              </button>
+              <button class="btn btn-sm ${state.reportTab === "care" ? "btn-primary" : "btn-outline"}" onclick="state.reportTab='care';render()">
+                + Registrar Lavado / Cuidado
+              </button>
+            </div>
+
+            ${state.reportTab === "wear" ? `
+              <form class="card form-card selvedge-edge" onsubmit="submitWearEvent(event)">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+                  <div>
+                    <h2 style="font-family:var(--font-serif);font-size:1.35rem;">Registrar postura del día</h2>
+                    <p style="font-size:0.8rem;color:var(--muted-fg);">Sumá los tramos de uso y cómo reposó la prenda al quitártela.</p>
+                  </div>
+                  <div class="badge badge-indigo" style="padding:8px 14px;font-size:0.9rem;font-family:var(--font-mono);">
+                    Total: ${Math.floor(draftTotalMin / 60)}h ${String(draftTotalMin % 60).padStart(2, "0")}m
+                  </div>
+                </div>
+
+                <div class="field" style="max-width:260px;">
+                  <label>Fecha de postura</label>
+                  <input type="date" name="fecha" required class="input" value="${new Date().toISOString().slice(0, 10)}" />
+                </div>
+
+                <div class="field">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <label>Actividades realizadas</label>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addWearRow()">+ Añadir tramo</button>
+                  </div>
+                  <div style="display:grid;gap:10px;margin-top:6px;">
+                    ${state.wearActivities.map((a) => `
+                      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);">
+                        <select class="input" style="flex:1;min-width:200px;" onchange="updateWearRow('${a.id}','actividad',this.value)">
+                          ${ACTIVIDADES.map((opt) => `<option value="${opt.value}" ${a.actividad === opt.value ? "selected" : ""}>${opt.label}</option>`).join("")}
+                        </select>
+                        ${a.actividad === "custom" ? `
+                          <input type="text" class="input" style="width:190px;" placeholder="Actividad…" value="${esc(a.custom)}" oninput="updateWearRow('${a.id}','custom',this.value)" />
+                        ` : ""}
+                        <div style="display:flex;align-items:center;gap:6px;">
+                          <input type="number" min="0" max="24" class="input" style="width:70px;text-align:center;" value="${a.h}" onchange="updateWearRow('${a.id}','h',this.value)" />
+                          <span style="font-size:0.78rem;color:var(--muted-fg);">h</span>
+                          <input type="number" min="0" max="59" class="input" style="width:70px;text-align:center;" value="${a.m}" onchange="updateWearRow('${a.id}','m',this.value)" />
+                          <span style="font-size:0.78rem;color:var(--muted-fg);">m</span>
+                        </div>
+                        ${state.wearActivities.length > 1 ? `<button type="button" class="btn-ghost-danger" onclick="removeWearRow('${a.id}')">Quitar</button>` : ""}
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Reposo al terminar la postura</label>
+                  <div class="choice-grid">
+                    ${[
+                      ["guindado", "Guindado / Colgado", "Ventila humedad natural"],
+                      ["doblado", "Doblado 3-fold", "Mantiene pliegues marcados"],
+                      ["enrollado", "Enrollado", "Viaje o equipaje compacto"]
+                    ].map(([val, lbl, hint]) => `
+                      <button type="button" class="choice-btn ${state.wearStorage === val ? "selected" : ""}" onclick="state.wearStorage='${val}';render()">
+                        <strong>${lbl}</strong>
+                        <span>${hint}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="fieldset-box" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
+                  <label style="display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:0.86rem;cursor:pointer;">
+                    <input type="checkbox" ${state.wearFan ? "checked" : ""} onchange="state.wearFan=this.checked;render()" />
+                    💨 Aireación asistida con ventilador
+                  </label>
+                  ${state.wearFan ? `
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <input type="number" name="fan_h" min="1" max="24" value="2" class="input" style="width:74px;text-align:center;" />
+                      <span style="font-size:0.8rem;color:var(--muted-fg);">horas de ventilador</span>
+                    </div>
+                  ` : ""}
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                  <button type="button" class="btn btn-outline" onclick="state.reportTab='timelines';render()">Cancelar</button>
+                  <button type="submit" class="btn btn-copper">Guardar postura</button>
+                </div>
+              </form>
+            ` : ""}
+
+            ${state.reportTab === "care" ? `
+              <form class="card form-card selvedge-edge" onsubmit="submitCareEvent(event, ${daysSince})">
+                <h2 style="font-family:var(--font-serif);font-size:1.35rem;margin-bottom:4px;">Registrar lavado o mantenimiento</h2>
+                <p style="font-size:0.8rem;color:var(--muted-fg);margin-bottom:16px;">Se guarda en una columna independiente para que tus lavados nunca se pierdan.</p>
+
+                <div class="field" style="max-width:260px;">
+                  <label>Fecha del cuidado</label>
+                  <input type="date" name="fecha" required class="input" value="${new Date().toISOString().slice(0, 10)}" />
+                </div>
+
+                <div class="field">
+                  <label>Método utilizado</label>
+                  <div class="choice-grid">
+                    ${CARE_METODOS.map((m) => `
+                      <button type="button" class="choice-btn ${state.careMethod === m.value ? "selected" : ""}" onclick="state.careMethod='${m.value}';render()">
+                        <strong>${m.label}</strong>
+                        <span>${m.desc}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label>Jabón / Aditivo utilizado (opcional)</label>
+                    <input type="text" name="aditivo" class="input" placeholder="Ej. Samurai Soap, Woolite Dark…" />
+                  </div>
+                  <div class="field" style="justify-content:flex-end;">
+                    <div style="display:flex;gap:18px;padding-bottom:10px;font-size:0.85rem;font-weight:600;">
+                      ${state.careMethod === "lavadora" ? `<label><input type="checkbox" name="centrifugado" /> Con centrifugado</label>` : ""}
+                      <label><input type="checkbox" name="vinagre" /> Fijador con vinagre</label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Notas de evolución (encogimiento, pérdida de índigo, contraste)</label>
+                  <textarea name="observaciones" rows="3" class="input" placeholder="Ej. Remojo frío 40 min del revés, secado colgado a la sombra…"></textarea>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                  <button type="button" class="btn btn-outline" onclick="state.reportTab='timelines';render()">Cancelar</button>
+                  <button type="submit" class="btn btn-primary">Guardar cuidado / lavado</button>
+                </div>
+              </form>
+            ` : ""}
+
+            ${state.reportTab === "timelines" ? `
+              <div class="grid-2">
+                <div class="card" style="padding:22px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+                    <div>
+                      <h2 style="font-family:var(--font-serif);font-size:1.22rem;">Historial de Posturas (${wears.length})</h2>
+                      <p style="font-size:0.75rem;color:var(--muted-fg);">Sesiones diarias, actividades y reposo</p>
+                    </div>
+                    <button style="font-size:0.78rem;font-weight:700;color:var(--copper);" onclick="state.reportTab='wear';render()">+ Añadir</button>
+                  </div>
+                  ${wears.length === 0 ? `<p style="font-size:0.86rem;color:var(--muted-fg);text-align:center;padding:28px 0;">Aún no hay posturas registradas.</p>` : wears.map((w) => {
+                    const h = Math.floor((w.duracion_min || 0) / 60);
+                    const m = (w.duracion_min || 0) % 60;
+                    return `
+                      <div class="timeline-item">
+                        <div>
+                          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;">
+                            <strong style="font-size:0.88rem;">${fmtDate(w.fecha)}</strong>
+                            <span class="badge badge-indigo" style="font-family:var(--font-mono);">${h}h${m ? " " + m + "m" : ""}</span>
+                            ${w.almacenamiento_modo ? `<span class="badge badge-muted">${esc(w.almacenamiento_modo)}</span>` : ""}
+                            ${w.ventilador ? `<span class="badge badge-sky">💨 Ventilador</span>` : ""}
+                          </div>
+                          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                            ${(w.actividades || []).map((act) => {
+                              const lbl = act.actividad === "custom"
+                                ? (act.actividad_custom || "Personalizada")
+                                : (ACTIVIDADES.find((x) => x.value === act.actividad)?.label || act.actividad);
+                              return `<span style="font-size:0.74rem;background:var(--muted);color:var(--muted-fg);padding:2px 8px;border-radius:6px;">${esc(lbl)} (${act.h}h${act.m ? " " + act.m + "m" : ""})</span>`;
+                            }).join("")}
+                          </div>
+                        </div>
+                        <button class="btn-ghost-danger" onclick="deleteWear('${esc(w.id)}')">✕</button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+
+                <div class="card" style="padding:22px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+                    <div>
+                      <h2 style="font-family:var(--font-serif);font-size:1.22rem;">Historial de Lavados &amp; Cuidado (${cares.length})</h2>
+                      <p style="font-size:0.75rem;color:var(--muted-fg);">Timeline independiente de remojos y mantenimiento</p>
+                    </div>
+                    <button style="font-size:0.78rem;font-weight:700;color:var(--primary);" onclick="state.reportTab='care';render()">+ Añadir</button>
+                  </div>
+                  ${cares.length === 0 ? `<p style="font-size:0.86rem;color:var(--muted-fg);text-align:center;padding:28px 0;">Puro raw intacto: cero lavados registrados.</p>` : cares.map((c) => {
+                    const mLabel = CARE_METODOS.find((x) => x.value === c.metodo)?.label || c.metodo;
+                    return `
+                      <div class="timeline-item">
+                        <div>
+                          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:5px;">
+                            <strong style="font-size:0.88rem;">${fmtDate(c.fecha)}</strong>
+                            <span class="badge badge-sky">${esc(mLabel)}</span>
+                            ${c.aditivo ? `<span style="font-size:0.76rem;color:var(--muted-fg);">· ${esc(c.aditivo)}</span>` : ""}
+                          </div>
+                          ${c.observaciones ? `<p style="font-size:0.8rem;color:var(--muted-fg);">${esc(c.observaciones)}</p>` : ""}
+                        </div>
+                        <button class="btn-ghost-danger" onclick="deleteCare('${esc(c.id)}')">✕</button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== MARKET ====================
+
+    function submitMarketListing(ev) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const brandSel = fd.get("marca");
+      const finalBrand = brandSel === "otra" ? ((fd.get("marca_otra") || "").toString().trim() || "Independiente") : brandSel;
+      const item = {
+        id: genId(),
+        seller_user_id: getUser()?.id || "dev-user-001",
+        tipo: fd.get("tipo") || "pantalon",
+        marca: finalBrand,
+        modelo: (fd.get("modelo") || "").toString().trim(),
+        talla: (fd.get("talla") || "").toString().trim(),
+        estado_prenda: fd.get("estado_prenda") || "usado_poco",
+        precio: fd.get("precio") ? Number(fd.get("precio")) : null,
+        moneda: fd.get("moneda") || "USD",
+        ubicacion: (fd.get("ubicacion") || "").toString().trim() || "Costa Rica",
+        condicion: (fd.get("condicion") || "").toString().trim(),
+        envio: fd.get("envio") === "on",
+        estado: "activo",
+        created_at: new Date().toISOString()
+      };
+      writeTable("market_listings", [item, ...readTable("market_listings")]);
+      state.marketFormOpen = false;
+      toast("Prenda publicada en el Market");
+      render();
+    }
+
+    function toggleLike(listingId) {
+      const uid = getUser()?.id || "dev-user-001";
+      const interactions = readTable("market_interactions");
+      const existing = interactions.find((i) => i.listing_id === listingId && i.user_id === uid && i.tipo === "like");
+      if (existing) {
+        writeTable("market_interactions", interactions.filter((i) => i.id !== existing.id));
+      } else {
+        writeTable("market_interactions", [
+          { id: genId(), listing_id: listingId, user_id: uid, tipo: "like", contenido: null, created_at: new Date().toISOString() },
+          ...interactions
+        ]);
+      }
+      render();
+    }
+
+    function submitComment(ev, listingId) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const txt = (fd.get("comentario") || "").toString().trim();
+      if (!txt) return;
+      const uid = getUser()?.id || "dev-user-001";
+      writeTable("market_interactions", [
+        { id: genId(), listing_id: listingId, user_id: uid, tipo: "comment", contenido: txt, created_at: new Date().toISOString() },
+        ...readTable("market_interactions")
+      ]);
+      toast("Pregunta publicada");
+      render();
+    }
+
+    function viewMarket() {
+      const listings = readTable("market_listings").filter((l) => l.estado === "activo");
+      const interactions = readTable("market_interactions");
+      const uid = getUser()?.id || "dev-user-001";
+      const filtered = state.marketFilter === "all" ? listings : listings.filter((l) => l.tipo === state.marketFilter);
+
+      const estadoLabels = {
+        nuevo: "Nuevo c/ etiquetas",
+        usado_poco: "Poco uso / 1 soak",
+        usado: "Usado con fades",
+        muy_usado: "Vintage / Alto contraste",
+        restaurado: "Reparado / Sashiko"
+      };
+      const tipoLabels = { pantalon: "Jeans", jacket: "Jacket", denim_shirt: "Denim Shirt", otro: "Pieza" };
+
+      return `
+        <section class="section">
+          <div class="container">
+            <div class="page-header">
+              <div>
+                <span class="eyebrow">Comunidad Selvedge</span>
+                <h1 class="page-title">Market de Mezclilla</h1>
+                <p style="font-size:0.88rem;color:var(--muted-fg);">Piezas seleccionadas con trazabilidad de uso, gramaje y medidas verificadas.</p>
+              </div>
+              <button class="btn ${state.marketFormOpen ? "btn-outline" : "btn-copper"}" onclick="state.marketFormOpen=!state.marketFormOpen;render()">
+                ${state.marketFormOpen ? "✕ Cerrar formulario" : "+ Publicar prenda"}
+              </button>
+            </div>
+
+            ${state.marketFormOpen ? `
+              <form class="card form-card selvedge-edge" onsubmit="submitMarketListing(event)">
+                <h2 style="font-family:var(--font-serif);font-size:1.35rem;margin-bottom:14px;">Publicar pieza en el Market</h2>
+                <div class="form-row">
+                  <div class="field">
+                    <label>Categoría</label>
+                    <select name="tipo" class="input">
+                      <option value="pantalon">Pantalón / Jeans</option>
+                      <option value="jacket">Jacket / Chaqueta</option>
+                      <option value="denim_shirt">Camisa de mezclilla</option>
+                      <option value="otro">Otra prenda</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Marca</label>
+                    <select name="marca" required class="input" onchange="document.getElementById('mktBrandOther').style.display = this.value==='otra' ? 'flex' : 'none'">
+                      <option value="">Seleccionar marca…</option>
+                      ${BRANDS.map((b) => `<option value="${esc(b.nombre)}">${esc(b.nombre)}</option>`).join("")}
+                      <option value="otra">Otra / Artesanal…</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field" id="mktBrandOther" style="display:none;">
+                  <label>Nombre de la marca</label>
+                  <input type="text" name="marca_otra" class="input" placeholder="Ej. Tanuki, Mister Freedom…" />
+                </div>
+                <div class="form-row-3">
+                  <div class="field" style="grid-column:span 2;">
+                    <label>Modelo y gramaje</label>
+                    <input type="text" name="modelo" required class="input" placeholder="Ej. Momotaro 0405-SP 15.7oz High Tapered" />
+                  </div>
+                  <div class="field">
+                    <label>Talla real</label>
+                    <input type="text" name="talla" required class="input" placeholder="W32 L34 / L" />
+                  </div>
+                </div>
+                <div class="form-row-3">
+                  <div class="field">
+                    <label>Estado</label>
+                    <select name="estado_prenda" class="input">
+                      <option value="nuevo">Nuevo con etiquetas</option>
+                      <option value="usado_poco" selected>Poco uso / 1 soak</option>
+                      <option value="usado">Usado con evolución limpia</option>
+                      <option value="muy_usado">Muy usado / Vintage fades</option>
+                      <option value="restaurado">Restaurado / Sashiko</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Precio</label>
+                    <div style="display:flex;gap:8px;">
+                      <input type="number" name="precio" min="0" placeholder="190" class="input" />
+                      <select name="moneda" class="input" style="width:90px;">
+                        <option value="USD">USD</option>
+                        <option value="CRC">CRC</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>Ubicación</label>
+                    <input type="text" name="ubicacion" value="San José, Costa Rica" class="input" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Descripción, medidas planas e historial de lavados</label>
+                  <textarea name="condicion" rows="3" class="input" placeholder="Cintura plana 41cm, tiro frontal 28cm, chainstitch original…"></textarea>
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.85rem;font-weight:600;margin-bottom:14px;cursor:pointer;">
+                  <input type="checkbox" name="envio" checked /> Realizo envíos nacionales / internacionales
+                </label>
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                  <button type="button" class="btn btn-outline" onclick="state.marketFormOpen=false;render()">Cancelar</button>
+                  <button type="submit" class="btn btn-copper">Publicar en Market</button>
+                </div>
+              </form>
+            ` : ""}
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+              ${[
+                ["all", "Todas"],
+                ["pantalon", "Jeans"],
+                ["jacket", "Jackets"],
+                ["denim_shirt", "Camisas"],
+                ["otro", "Otros"]
+              ].map(([val, lbl]) => `
+                <button class="pill-filter ${state.marketFilter === val ? "active" : ""}" onclick="state.marketFilter='${val}';render()">${lbl}</button>
+              `).join("")}
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="card" style="padding:48px;text-align:center;">
+                <p style="font-family:var(--font-serif);font-size:1.25rem;">No hay publicaciones en esta categoría</p>
+              </div>
+            ` : `
+              <div class="grid-3">
+                ${filtered.map((l) => {
+                  const likes = interactions.filter((i) => i.listing_id === l.id && i.tipo === "like");
+                  const isLiked = likes.some((i) => i.user_id === uid);
+                  return `
+                    <article class="card" style="display:flex;flex-direction:column;">
+                      <div class="denim-texture mkt-swatch">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                          <span style="font-size:0.68rem;font-weight:700;text-transform:uppercase;background:rgba(255,255,255,0.16);padding:3px 9px;border-radius:999px;">${esc(tipoLabels[l.tipo] || l.tipo)}</span>
+                          ${l.talla ? `<span style="font-family:var(--font-mono);font-size:0.75rem;background:rgba(0,0,0,0.35);color:#fde68a;padding:2px 8px;border-radius:6px;">${esc(l.talla)}</span>` : ""}
+                        </div>
+                        <div style="margin-top:14px;">
+                          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.09em;color:var(--copper-light);font-weight:700;">${esc(l.marca || "Independiente")}</div>
+                          <h3 style="font-family:var(--font-serif);font-size:1.18rem;line-height:1.25;margin-top:3px;">${esc(l.modelo || l.tipo)}</h3>
+                        </div>
+                      </div>
+                      <div class="mkt-body">
+                        <div>
+                          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;">
+                            <strong style="font-size:1.18rem;">${fmtMoney(l.precio, l.moneda)}</strong>
+                            <span class="badge badge-muted">${esc(estadoLabels[l.estado_prenda] || l.estado_prenda)}</span>
+                          </div>
+                          ${l.condicion ? `<p style="font-size:0.8rem;color:var(--muted-fg);margin-bottom:10px;">${esc(l.condicion)}</p>` : ""}
+                          <div style="font-size:0.75rem;color:var(--muted-fg);display:flex;gap:12px;flex-wrap:wrap;">
+                            ${l.ubicacion ? `<span>📍 ${esc(l.ubicacion)}</span>` : ""}
+                            ${l.envio ? `<span style="color:var(--emerald);font-weight:600;">🚚 Envío disponible</span>` : ""}
+                          </div>
+                        </div>
+                        <div style="padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+                          <button class="btn btn-sm ${isLiked ? "badge-selvedge" : "btn-outline"}" onclick="toggleLike('${esc(l.id)}')">
+                            ♥ ${likes.length}
+                          </button>
+                          <button class="btn btn-primary btn-sm" onclick="navigate('market-detail', '${esc(l.id)}')">
+                            Ver pieza ↗
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function viewMarketDetail() {
+      const l = readTable("market_listings").find((x) => x.id === state.marketDetailId);
+      if (!l) {
+        return `<section class="section"><div class="container"><button class="btn btn-outline btn-sm" onclick="navigate('market')">← Volver al Market</button><div class="card" style="padding:40px;margin-top:16px;text-align:center;">Publicación no encontrada.</div></div></section>`;
+      }
+      const interactions = readTable("market_interactions").filter((i) => i.listing_id === l.id);
+      const likes = interactions.filter((i) => i.tipo === "like");
+      const comments = interactions.filter((i) => i.tipo === "comment");
+      const uid = getUser()?.id || "dev-user-001";
+      const isLiked = likes.some((i) => i.user_id === uid);
+
+      return `
+        <section class="section">
+          <div class="container" style="max-width:860px;">
+            <button class="btn btn-outline btn-sm" style="margin-bottom:18px;" onclick="navigate('market')">← Volver al Market</button>
+
+            <div class="card" style="margin-bottom:24px;">
+              <div class="denim-texture" style="padding:34px 30px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+                  <span class="badge" style="background:rgba(255,255,255,0.16);color:#fff;">${esc(l.marca)}</span>
+                  ${l.talla ? `<span style="font-family:var(--font-mono);background:rgba(0,0,0,0.4);color:#fde68a;padding:4px 10px;border-radius:8px;font-size:0.84rem;">Talla ${esc(l.talla)}</span>` : ""}
+                </div>
+                <h1 style="font-family:var(--font-serif);font-size:2rem;">${esc(l.modelo || l.tipo)}</h1>
+                <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:0.8rem;color:#cbd5e1;">
+                  ${l.ubicacion ? `<span>📍 ${esc(l.ubicacion)}</span>` : ""}
+                  ${l.envio ? `<span style="color:#6ee7b7;">🚚 Envíos disponibles</span>` : ""}
+                  <span>Publicado ${fmtDate(l.created_at)}</span>
+                </div>
+              </div>
+
+              <div style="padding:26px 30px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:18px;">
+                  <div>
+                    <span style="font-size:0.72rem;text-transform:uppercase;color:var(--muted-fg);font-weight:700;">Precio solicitado</span>
+                    <div style="font-family:var(--font-serif);font-size:2rem;font-weight:700;">${fmtMoney(l.precio, l.moneda)}</div>
+                  </div>
+                  <button class="btn ${isLiked ? "btn-copper" : "btn-outline"}" onclick="toggleLike('${esc(l.id)}')">
+                    ♥ ${isLiked ? "Guardado en favoritos" : "Me interesa"} (${likes.length})
+                  </button>
+                </div>
+                <h3 style="font-size:0.96rem;margin-bottom:6px;">Estado, medidas e historial de la prenda</h3>
+                <p style="font-size:0.9rem;color:var(--muted-fg);white-space:pre-line;">${esc(l.condicion || "Sin notas adicionales especificadas.")}</p>
+              </div>
+            </div>
+
+            <div class="card" style="padding:26px 30px;">
+              <h2 style="font-family:var(--font-serif);font-size:1.25rem;margin-bottom:14px;">Preguntas al vendedor (${comments.length})</h2>
+              <form style="display:flex;gap:10px;margin-bottom:18px;" onsubmit="submitComment(event, '${esc(l.id)}')">
+                <input type="text" name="comentario" required class="input" placeholder="Preguntá por cintura plana, tiro, muslo o inseam…" />
+                <button type="submit" class="btn btn-primary">Enviar</button>
+              </form>
+              ${comments.length === 0 ? `<p style="font-size:0.82rem;color:var(--muted-fg);">Todavía no hay preguntas en esta pieza.</p>` : comments.map((c) => `
+                <div class="timeline-item">
+                  <div>
+                    <div style="font-size:0.75rem;color:var(--muted-fg);margin-bottom:3px;"><strong>Miembro de la comunidad</strong> · ${fmtDate(c.created_at)}</div>
+                    <p style="font-size:0.88rem;">${esc(c.contenido)}</p>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== PRIVACY & AUTH ====================
+
+    function viewPrivacy() {
+      return `
+        <section class="section">
+          <div class="container" style="max-width:900px;">
+            <div class="page-header">
+              <div>
+                <span class="eyebrow">Transparencia &amp; Seguridad</span>
+                <h1 class="page-title">Política de Privacidad y Protección de Datos</h1>
+                <p style="font-size:0.88rem;color:var(--muted-fg);margin-top:4px;">
+                  Titular responsable: <strong>QCI S.A.</strong> (Sociedad Anónima constituida en Costa Rica bajo la Ley N° 3284).
+                </p>
+              </div>
+              <div class="qci-box">
+                <img src="QCI.jpeg" alt="QCI S.A." style="height:36px;" />
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:22px;">
+              <div class="card selvedge-edge" style="padding:22px;">
+                <h3 style="margin-bottom:6px;">🔒 Aislamiento estricto por usuario (RLS)</h3>
+                <p style="font-size:0.86rem;color:var(--muted-fg);">Todas las tablas de prendas, posturas, lavados y lapsos de almacenamiento aplican políticas Row-Level Security vinculadas a tu identificador único.</p>
+              </div>
+              <div class="card selvedge-edge" style="padding:22px;">
+                <h3 style="margin-bottom:6px;">📷 Fotografías privadas con URLs firmadas</h3>
+                <p style="font-size:0.86rem;color:var(--muted-fg);">Las fotos de evolución de tus prendas nunca se exponen en buckets públicos; solo se sirven mediante URLs temporales con expiración corta.</p>
+              </div>
+              <div class="card selvedge-edge" style="padding:22px;">
+                <h3 style="margin-bottom:6px;">🛡 Pagos delegados a tiendas oficiales</h3>
+                <p style="font-size:0.86rem;color:var(--muted-fg);">El desbloqueo Pro Lifetime se procesa exclusivamente mediante Google Play Billing y Apple StoreKit. QCI S.A. nunca almacena números de tarjeta.</p>
+              </div>
+              <div class="card selvedge-edge" style="padding:22px;">
+                <h3 style="margin-bottom:6px;">🗑 Control total y eliminación en cascada</h3>
+                <p style="font-size:0.86rem;color:var(--muted-fg);">Podés archivar o eliminar cualquier prenda, postura, lavado o cuenta de forma inmediata.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function submitAuth(ev) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const email = (fd.get("email") || "purista@qci.cr").toString().trim();
+      localStorage.setItem(USER_KEY, JSON.stringify({
+        id: "dev-user-001",
+        email,
+        nombre: email.split("@")[0] || "Purista Selvedge",
+        plan: "pro"
+      }));
+      toast("Bienvenido a Denim SA");
+      navigate("garments");
+    }
+
+    function viewLogin() {
+      return `
+        <section class="section">
+          <div class="container" style="max-width:440px;">
+            <div style="text-align:center;margin-bottom:18px;">
+              <div class="qci-box"><img src="QCI.jpeg" alt="QCI S.A." style="height:36px;" /></div>
+            </div>
+            <form class="card form-card selvedge-edge" onsubmit="submitAuth(event)">
+              <h2 style="font-family:var(--font-serif);font-size:1.5rem;margin-bottom:4px;">Iniciar sesión</h2>
+              <p style="font-size:0.8rem;color:var(--muted-fg);margin-bottom:16px;">Accedé a tu colección de prendas y bitácoras de desgaste.</p>
+              <div class="field">
+                <label>Correo electrónico</label>
+                <input type="email" name="email" required class="input" placeholder="tu@qci.cr" value="purista@qci.cr" />
+              </div>
+              <div class="field">
+                <label>Contraseña</label>
+                <input type="password" name="password" required class="input" value="12345678" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">Ingresar a mi armario →</button>
+              <p style="text-align:center;font-size:0.82rem;color:var(--muted-fg);margin-top:14px;">
+                ¿No tenés cuenta? <a href="#register" style="color:var(--primary);font-weight:700;" onclick="navigate('register');return false;">Registrate gratis</a>
+              </p>
+            </form>
+            <p style="text-align:center;font-size:0.74rem;color:var(--muted-fg);">QCI S.A. — Seguridad Row-Level Security y fotos privadas.</p>
+          </div>
+        </section>
+      `;
+    }
+
+    function viewRegister() {
+      return `
+        <section class="section">
+          <div class="container" style="max-width:440px;">
+            <div style="text-align:center;margin-bottom:18px;">
+              <div class="qci-box"><img src="QCI.jpeg" alt="QCI S.A." style="height:36px;" /></div>
+            </div>
+            <form class="card form-card selvedge-edge" onsubmit="submitAuth(event)">
+              <h2 style="font-family:var(--font-serif);font-size:1.5rem;margin-bottom:4px;">Crear cuenta</h2>
+              <p style="font-size:0.8rem;color:var(--muted-fg);margin-bottom:16px;">Comenzá a documentar tus prendas desde el primer día.</p>
+              <div class="field">
+                <label>Correo electrónico</label>
+                <input type="email" name="email" required class="input" placeholder="tu@correo.com" />
+              </div>
+              <div class="field">
+                <label>Contraseña</label>
+                <input type="password" name="password" required minlength="6" class="input" placeholder="Mínimo 6 caracteres" />
+              </div>
+              <button type="submit" class="btn btn-copper" style="width:100%;margin-top:6px;">Crear mi cuenta</button>
+              <p style="text-align:center;font-size:0.82rem;color:var(--muted-fg);margin-top:14px;">
+                ¿Ya tenés cuenta? <a href="#login" style="color:var(--primary);font-weight:700;" onclick="navigate('login');return false;">Iniciá sesión</a>
+              </p>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    // Boot
+    initData();
+    renderAuthBar();
+    render();
+  </script>
+</body>
+</html>
