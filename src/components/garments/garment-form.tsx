@@ -5,6 +5,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useGarments } from "@/hooks/use-garments";
 import { garmentSchema } from "@/lib/validations/garment";
 import { z } from "zod";
+import { PhotoPicker } from "@/components/shared/photo-picker";
+import type { StoredPhoto } from "@/lib/photos";
 import { cn } from "@/lib/utils";
 
 type GarmentFormMode = "create" | "edit";
@@ -54,6 +56,7 @@ export function GarmentForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [showCustomBrand, setShowCustomBrand] = useState(false);
+  const [coverPhotos, setCoverPhotos] = useState<StoredPhoto[]>([]);
 
   const isEdit = mode === "edit";
 
@@ -81,6 +84,18 @@ export function GarmentForm({
           talla_largo: target.talla_largo ?? undefined,
           estado: target.estado,
         });
+        if (target.foto_portada_url) {
+          setCoverPhotos([
+            {
+              id: `cover-${target.id}`,
+              url: target.foto_portada_url,
+              takenAt: target.fecha_inicio,
+              label: "Foto inicial",
+            },
+          ]);
+        } else {
+          setCoverPhotos([]);
+        }
       }
     }
   }, [isEdit, garmentId, garments]);
@@ -136,6 +151,7 @@ export function GarmentForm({
         ...parsed,
         marca: resolvedBrand,
         marca_otra: parsed.marca === "otra" ? parsed.marca_otra?.trim() ?? null : null,
+        foto_portada_url: coverPhotos[0]?.url ?? null,
       };
 
       if (isEdit && garmentId) {
@@ -445,6 +461,16 @@ export function GarmentForm({
           </div>
         </div>
       )}
+
+      <PhotoPicker
+        label="Foto inicial / portada de la prenda (opcional)"
+        userId={user?.id ?? "dev-user-001"}
+        garmentId={garmentId || "new-garment"}
+        takenAt={values.fecha_inicio}
+        multiple={false}
+        photos={coverPhotos}
+        onChange={setCoverPhotos}
+      />
 
       {errors._form && (
         <p className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2 text-sm text-destructive">

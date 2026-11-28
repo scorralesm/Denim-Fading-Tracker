@@ -16,7 +16,7 @@ export default function MarketPage() {
             Comunidad Selvedge
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold">
-            Market de Mezclilla
+            Market de Mezclilla y Otros Tipos de Telas
           </h1>
           <p className="text-sm text-muted-foreground">
             Piezas seleccionadas con trazabilidad de uso, gramaje y medidas verificadas.

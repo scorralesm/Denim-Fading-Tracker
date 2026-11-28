@@ -22,6 +22,8 @@
 | 14 | 2026-11-28 | Cambio oficial de razón social a **QCI S.A.** e incorporación de logos oficiales (`Q.png` sello de calidad y `QCI.jpeg` logo corporativo con 3 letras) | Actualización de identidad corporativa solicitada por el usuario | Reemplazo global de `QCI Labs S.A.` → `QCI S.A.` y `com.qcilabs.denimsa` → `com.qci.denimsa` en código, migración SQL, configs y `docs/`; copia de `Q.png` a `public/images/q-logo.png` + `src/app/icon.png` y `QCI.jpeg` a `public/images/qci-logo.jpeg`; integración visual en Navbar, Hero, Login, Register, Privacy, Pro Modal y Footer | `npm run type-check` + `npm run build` OK | cerrado |
 | 15 | 2026-11-28 | Solicitud de detener servidores activos y entregar `index.html` autónomo en la raíz para abrir con doble clic sin correr comandos | El usuario requiere ejecución local instantánea (`file://`) sin levantar procesos `node`/`next` | Detención de todos los servidores locales en puertos `3000-3099` y creación de `index.html` autónomo en raíz con diseño Selvedge Indigo & Copper, logos `Q.png`/`QCI.jpeg` relativos y almacenamiento compartido `denim_dev_*` en `localStorage` | `vm.Script` JS syntax OK | cerrado |
 | 16 | 2026-11-28 | Cambio oficial de nombre de producto a **Denim Fading Tracker** y división tecnológica a **QCI Labs** | Ajuste de nomenclatura de producto y división solicitado por el usuario | Reemplazo global en `index.html`, `src/**`, `package.json`, `capacitor.config.ts`, migración SQL, `README.md`, `PLAN_DE_ACCION.md` y `docs/**` | `tsc --noEmit` + `vm.Script` OK | cerrado |
+| 17 | 2026-11-28 | Textos secundarios confusos en botones de reposo y copias limitadas a "mezclilla" en Hero y Market | Las descripciones bajo `Guindado / colgado`, `Doblado 3-Fold` y `Enrollado` generaban confusión; además la app soporta múltiples tipos de tela | Eliminación de subtítulos en botones de reposo (`index.html`, `wear-event-form.tsx`) y ampliación de textos a `"mezclilla y otros tipos de telas"` (`index.html`, `page.tsx`, `market/page.tsx`) | `tsc --noEmit` + `vm.Script` OK | cerrado |
+| 18 | 2026-11-28 | Faltaban en `prototipo2` los gráficos de telemetría, evolución fotográfica y exportación presentes en `prototipo1` | No se habían migrado todavía desde `prototipo1`; además las gráficas requerían nombres explícitos en ejes X e Y | Creación de `src/lib/photos.ts` (limpieza EXIF/GPS vía canvas + bucket privado/signed URLs), `src/lib/telemetry.ts`, `src/components/report/telemetry-charts.tsx` (ejes X/Y explícitos en las 3 gráficas), `src/components/report/fade-evolution-gallery.tsx`, `src/components/shared/photo-picker.tsx` y `src/lib/export-report.ts`; integración en formularios, `/report` e `index.html` | `tsc --noEmit`, `next build` y `vm.Script` OK | cerrado |
 
 ---
 
@@ -181,4 +183,40 @@
 **Causa raíz:** Solicitud expresa de actualizar nombre legal y activos gráficos oficiales (`Q.png` como sello de calidad y `QCI.jpeg` como logotipo completo con las 3 letras).
 **Fix aplicado:** Reemplazo integral de `QCI Labs S.A.` por `QCI S.A.` y `com.qcilabs.denimsa` por `com.qci.denimsa` en código, migración SQL, `capacitor.config.ts`, `package.json`, `README.md`, `PLAN_DE_ACCION.md` y todos los documentos de `docs/`. Copia de `Q.png` a `public/images/q-logo.png` y `src/app/icon.png`, y de `QCI.jpeg` a `public/images/qci-logo.jpeg`, integrados en Navbar, Hero, Login, Register, Privacy, Modal Pro y Footer.
 **Validación:** Búsqueda global sin referencias residuales activas + `npm run type-check` y `npm run build` OK.
+**Estado:** cerrado.
+
+### 15 — 2026-11-28 — `index.html` autónomo en raíz y detención de servidores locales
+
+**Síntoma:** El usuario necesitaba abrir la app localmente con doble clic sin ejecutar comandos ni dejar servidores Node/Next abiertos.
+**Causa raíz:** Next.js requiere levantar servidor local (`npm run dev`), lo cual no permite abrir `file://` directo.
+**Fix aplicado:** Detención de procesos en puertos `3000-3099` y creación de `index.html` autocontenido en raíz compartiendo esquema `denim_dev_*` en `localStorage` y los logos en `public/images/`.
+**Validación:** `vm.Script` sin errores de sintaxis (`99,830` bytes).
+**Estado:** cerrado.
+
+### 16 — 2026-11-28 — Estandarización a Denim Fading Tracker y división QCI Labs
+
+**Síntoma:** Estandarización final de marca: producto **Denim Fading Tracker** y división tecnológica **QCI Labs**.
+**Causa raíz:** Ajuste de nomenclatura solicitado por el usuario.
+**Fix aplicado:** Reemplazo global en `index.html`, `src/**`, `package.json`, `capacitor.config.ts`, `001_initial.sql`, `README.md`, `PLAN_DE_ACCION.md`, `Bitácora Debugging.md` y `docs/**`.
+**Validación:** `tsc --noEmit` (0 errores) y `vm.Script` OK (`903d48a`, `fcfaeb0`).
+**Estado:** cerrado.
+
+### 17 — 2026-11-28 — Limpieza de botones de reposo y copia multi-tela
+
+**Síntoma:** Los subtítulos debajo de los 3 botones de reposo confundían, y las copias del Hero y Market mencionaban únicamente mezclilla.
+**Causa raíz:** Textos de apoyo redundantes en reposo y omisión de otros tejidos soportados por la app.
+**Fix aplicado:** Botones de reposo simplificados a `Guindado / colgado`, `Doblado 3-Fold` y `Enrollado` en `index.html` y `src/components/garments/wear-event-form.tsx`. Copias actualizadas con `"y otros tipos de telas"` en `index.html`, `src/app/page.tsx` y `src/app/market/page.tsx`.
+**Validación:** `tsc --noEmit` (0 errores) y `vm.Script` OK.
+**Estado:** cerrado.
+
+### 18 — 2026-11-28 — Migración de telemetría con ejes X/Y explícitos, evolución fotográfica y exportación PDF/HTML
+
+**Síntoma:** `prototipo2` aún no contaba con los gráficos de telemetría, lapsos de almacenamiento, evolución fotográfica ni exportación PDF/HTML que sí tenía `prototipo1`.
+**Causa raíz:** El módulo de reportería inicial de `prototipo2` solo había implementado KPIs y timelines duales.
+**Fix aplicado:**
+- Procesamiento fotográfico sin EXIF/GPS vía `<canvas>` + subida privada a bucket `garment-photos` con `createSignedUrl` en modo online y dataURL compacto en local (`src/lib/photos.ts`, `src/components/shared/photo-picker.tsx`, e `index.html`).
+- Cálculo de telemetría y lapsos (`src/lib/telemetry.ts`) + 3 gráficas SVG con etiquetas explícitas de **Eje X** y **Eje Y** (`src/components/report/telemetry-charts.tsx` e `index.html`): Horas acumuladas por actividad, Días por modo de almacenamiento y Ritmo de posturas por trimestre.
+- Comparativa de evolución lado a lado (Inicial vs. Más reciente), Galería cronológica y Visor Lightbox en pantalla completa (`src/components/report/fade-evolution-gallery.tsx` e `index.html`).
+- Exportación a PDF (`@media print` + `window.print()`) y HTML autónomo descargable (`src/lib/export-report.ts` e `index.html`).
+**Validación:** `vm.Script` (`index.html JS OK`), `npm run type-check` (0 errores) y `npm run build` (10/10 rutas OK).
 **Estado:** cerrado.

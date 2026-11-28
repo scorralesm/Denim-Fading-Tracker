@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { CheckCircle2, Droplets } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { useCareEvents } from "@/hooks/use-care-events";
+import { PhotoPicker } from "@/components/shared/photo-picker";
+import type { StoredPhoto } from "@/lib/photos";
 
 interface CareEventFormProps {
   garmentId: string;
@@ -34,6 +37,7 @@ export function CareEventForm({
   onSave,
   onCancel,
 }: CareEventFormProps) {
+  const { user } = useAuth();
   const { createCareEvent } = useCareEvents(garmentId);
 
   const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
@@ -42,6 +46,7 @@ export function CareEventForm({
   const [vinagre, setVinagre] = useState(false);
   const [aditivo, setAditivo] = useState("");
   const [observaciones, setObservaciones] = useState("");
+  const [photos, setPhotos] = useState<StoredPhoto[]>([]);
   const [error, setError] = useState("");
   const [savedToast, setSavedToast] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -67,11 +72,12 @@ export function CareEventForm({
         aditivo: aditivo.trim() || null,
         observaciones: observaciones.trim() || null,
         dias_acumulados: accumulatedDays,
-        fotos: [],
+        fotos: photos,
       });
       if (err) throw err;
       setObservaciones("");
       setAditivo("");
+      setPhotos([]);
       setSavedToast(true);
       onSave?.();
     } catch (err: unknown) {
@@ -180,6 +186,15 @@ export function CareEventForm({
           className="input-field"
         />
       </div>
+
+      <PhotoPicker
+        label="Fotos después del cuidado / lavado (opcional — sin metadatos GPS)"
+        userId={user?.id ?? "dev-user-001"}
+        garmentId={garmentId}
+        takenAt={fecha}
+        photos={photos}
+        onChange={setPhotos}
+      />
 
       {error && (
         <p className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2 text-xs text-destructive">

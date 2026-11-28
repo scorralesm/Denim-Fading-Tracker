@@ -606,6 +606,28 @@
     }
     .qci-box img { height: 30px; width: auto; object-fit: contain; }
 
+    /* Photos, Gallery & Lightbox */
+    .photo-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .photo-thumb-wrap { position: relative; width: 78px; height: 78px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--muted); }
+    .photo-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-del-btn { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+    .gallery-card { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg); text-align: left; transition: transform 0.15s, box-shadow 0.15s; }
+    .gallery-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .gallery-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+    .gallery-meta { padding: 8px 10px; font-size: 0.74rem; }
+    .viewer-backdrop { position: fixed; inset: 0; z-index: 95; background: rgba(9, 15, 31, 0.88); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .viewer-backdrop.open { display: flex; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .tbl th, .tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .tbl th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-fg); }
+
+    @media print {
+      .top-ribbon, .navbar, footer, .tabs, .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card { box-shadow: none !important; break-inside: avoid; }
+    }
+
     @media (max-width: 860px) {
       .hero-grid, .grid-2, .grid-3, .grid-4, .form-row, .form-row-3 {
         grid-template-columns: 1fr;
@@ -690,6 +712,23 @@
       <div style="display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--border);font-size:0.74rem;color:var(--muted-fg);">
         <img src="public/images/q-logo.png" alt="Calidad QCI Labs" style="width:28px;height:28px;border-radius:6px;border:1px solid var(--border);padding:2px;background:#fff;object-fit:contain;" />
         <span><strong>QCI Labs</strong> — Pagos oficiales procesados por Google Play Store y Apple App Store.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="viewer-backdrop" id="photoViewer" onclick="if(event.target===this)closePhotoViewer()">
+    <div style="max-width:900px;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <div style="width:100%;display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:0.82rem;">
+        <span id="viewerCaption"></span>
+        <div style="display:flex;gap:8px;">
+          <a id="viewerDownload" href="#" download="denim-fade.jpg" class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;">Descargar</a>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="closePhotoViewer()">✕</button>
+        </div>
+      </div>
+      <div style="position:relative;width:100%;display:flex;align-items:center;justify-content:center;">
+        <button id="viewerPrevBtn" class="btn btn-sm" style="position:absolute;left:8px;background:rgba(0,0,0,0.65);color:#fff;border-radius:999px;padding:10px 14px;" onclick="stepPhotoViewer(-1)">◀</button>
+        <img id="viewerImg" src="" alt="Vista de evolución" style="max-height:78vh;max-width:100%;border-radius:14px;object-fit:contain;box-shadow:var(--shadow-lg);" />
+        <button id="viewerNextBtn" class="btn btn-sm" style="position:absolute;right:8px;background:rgba(0,0,0,0.65);color:#fff;border-radius:999px;padding:10px 14px;" onclick="stepPhotoViewer(1)">▶</button>
       </div>
     </div>
   </div>
@@ -995,16 +1034,100 @@
       editingGarmentId: null,
       garmentDraftTipo: "pantalon",
       garmentDraftRaw: "RAW",
+      garmentDraftPhoto: null,
       selectedGarmentId: "",
-      reportTab: "timelines",
+      reportTab: "graficos",
       wearActivities: [{ id: "a1", actividad: "office", custom: "", h: 8, m: 30 }],
       wearStorage: "guindado",
       wearFan: false,
+      wearDraftPhotos: [],
       careMethod: "soaking",
+      careDraftPhotos: [],
       marketFilter: "all",
       marketFormOpen: false,
-      marketDetailId: null
+      marketDetailId: null,
+      viewerList: [],
+      viewerIndex: 0
     };
+
+    function compressFileNoExif(file, maxDim) {
+      return new Promise((resolve, reject) => {
+        const u = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => {
+          URL.revokeObjectURL(u);
+          const sc = Math.min(1, maxDim / Math.max(im.naturalWidth, im.naturalHeight));
+          const w = Math.max(1, Math.round(im.naturalWidth * sc));
+          const h = Math.max(1, Math.round(im.naturalHeight * sc));
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          c.getContext("2d").drawImage(im, 0, 0, w, h);
+          resolve(c.toDataURL("image/jpeg", 0.72));
+        };
+        im.onerror = (err) => { URL.revokeObjectURL(u); reject(err); };
+        im.src = u;
+      });
+    }
+
+    async function handlePhotoPick(input, target) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        if (!f.type || !f.type.startsWith("image/")) continue;
+        const url = await compressFileNoExif(f, 640);
+        const item = { id: genId(), url, takenAt: new Date().toISOString().slice(0, 10) };
+        if (target === "garment") {
+          state.garmentDraftPhoto = url;
+          break;
+        } else if (target === "wear") {
+          state.wearDraftPhotos.push(item);
+        } else if (target === "care") {
+          state.careDraftPhotos.push(item);
+        }
+      }
+      input.value = "";
+      render();
+    }
+
+    function openPhotoViewer(photos, idx) {
+      if (!photos || !photos.length) return;
+      state.viewerList = photos;
+      state.viewerIndex = Math.max(0, Math.min(idx || 0, photos.length - 1));
+      updateViewerModal();
+      document.getElementById("photoViewer").classList.add("open");
+    }
+
+    function closePhotoViewer() {
+      document.getElementById("photoViewer").classList.remove("open");
+    }
+
+    function stepPhotoViewer(delta) {
+      if (!state.viewerList.length) return;
+      state.viewerIndex = (state.viewerIndex + delta + state.viewerList.length) % state.viewerList.length;
+      updateViewerModal();
+    }
+
+    function updateViewerModal() {
+      const item = state.viewerList[state.viewerIndex];
+      if (!item) return;
+      document.getElementById("viewerImg").src = item.url;
+      document.getElementById("viewerCaption").textContent = (state.viewerIndex + 1) + " / " + state.viewerList.length + " · " + item.title + " · " + fmtDate(item.date);
+      const dl = document.getElementById("viewerDownload");
+      dl.href = item.url;
+      dl.download = "denim-fade-" + (item.date || "foto") + ".jpg";
+      const multi = state.viewerList.length > 1;
+      document.getElementById("viewerPrevBtn").style.display = multi ? "inline-flex" : "none";
+      document.getElementById("viewerNextBtn").style.display = multi ? "inline-flex" : "none";
+    }
+
+    window.addEventListener("keydown", (e) => {
+      const v = document.getElementById("photoViewer");
+      if (!v || !v.classList.contains("open")) return;
+      if (e.key === "Escape") closePhotoViewer();
+      if (e.key === "ArrowRight") stepPhotoViewer(1);
+      if (e.key === "ArrowLeft") stepPhotoViewer(-1);
+    });
 
     function renderAuthBar() {
       const user = getUser();
@@ -1075,7 +1198,7 @@
               </div>
               <h1>Cada postura cuenta la historia de tu <span>índigo.</span></h1>
               <p class="lead">
-                Documentá con precisión artesanal tus jeans de alto gramaje, chaquetas y camisas de mezclilla. Medí horas reales de desgaste, espaciá tus remojos y conectá con coleccionistas en el Market.
+                Documentá con precisión artesanal tus jeans de alto gramaje, chaquetas y camisas de mezclilla y otros tipos de telas. Medí horas reales de desgaste, espaciá tus remojos y conectá con coleccionistas en el Market.
               </p>
               <div class="hero-actions">
                 <button class="btn btn-copper" onclick="navigate('garments')">Abrir mi armario →</button>
@@ -1152,7 +1275,7 @@
               </div>
               <div class="card selvedge-edge" style="padding:24px;">
                 <h3 style="font-size:1.08rem;margin-bottom:6px;">4. Market Comunitario</h3>
-                <p style="font-size:0.88rem;color:var(--muted-fg);">Publicá, filtrá, guardá favoritos y hacé preguntas directas sobre medidas planas e historial de piezas de mezclilla.</p>
+                <p style="font-size:0.88rem;color:var(--muted-fg);">Publicá, filtrá, guardá favoritos y hacé preguntas directas sobre medidas planas e historial de piezas de mezclilla y otros tipos de telas.</p>
               </div>
             </div>
           </div>
@@ -1168,9 +1291,11 @@
         state.editingGarmentId = editId;
         state.garmentDraftTipo = g ? g.tipo : "pantalon";
         state.garmentDraftRaw = g && g.tipo_mezclilla ? g.tipo_mezclilla : "RAW";
+        state.garmentDraftPhoto = g ? (g.foto_portada_url || null) : null;
         state.garmentFormOpen = true;
       } else {
         state.editingGarmentId = null;
+        state.garmentDraftPhoto = null;
         state.garmentFormOpen = !state.garmentFormOpen;
       }
       render();
@@ -1204,7 +1329,8 @@
         pre_lavado: fd.get("pre_lavado") === "on",
         bragueta: fd.get("bragueta") || null,
         talla_cintura: fd.get("talla_cintura") || null,
-        talla_largo: fd.get("talla_largo") || null
+        talla_largo: fd.get("talla_largo") || null,
+        foto_portada_url: state.garmentDraftPhoto || null
       };
 
       if (state.editingGarmentId) {
@@ -1381,6 +1507,25 @@
                   </div>
                 ` : ""}
 
+                <div class="field">
+                  <label>Foto inicial / portada (opcional — sin GPS/EXIF)</label>
+                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                      📷 Elegir foto
+                      <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoPick(this, 'garment')" />
+                    </label>
+                    <span style="font-size:0.78rem;color:var(--muted-fg);">${state.garmentDraftPhoto ? "1 foto cargada" : "Ninguna foto seleccionada"}</span>
+                  </div>
+                  ${state.garmentDraftPhoto ? `
+                    <div class="photo-strip">
+                      <div class="photo-thumb-wrap">
+                        <img src="${state.garmentDraftPhoto}" alt="Portada" />
+                        <button type="button" class="photo-del-btn" onclick="state.garmentDraftPhoto=null;render()">✕</button>
+                      </div>
+                    </div>
+                  ` : ""}
+                </div>
+
                 <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--border);">
                   <button type="button" class="btn btn-outline" onclick="toggleGarmentForm()">Cancelar</button>
                   <button type="submit" class="btn btn-copper">${editing ? "Guardar cambios" : "Guardar prenda en armario"}</button>
@@ -1489,10 +1634,12 @@
         almacenamiento_modo: state.wearStorage,
         ventilador: state.wearFan,
         ventilador_horas_dia: state.wearFan ? Number(fd.get("fan_h") || 2) * 60 : 0,
+        fotos: state.wearDraftPhotos.slice(),
         created_at: new Date().toISOString()
       };
       writeTable("wear_events", [row, ...readTable("wear_events")]);
-      state.reportTab = "timelines";
+      state.wearDraftPhotos = [];
+      state.reportTab = "graficos";
       toast("Postura registrada en la bitácora");
       render();
     }
@@ -1516,10 +1663,12 @@
         aditivo: (fd.get("aditivo") || "").toString().trim() || null,
         observaciones: (fd.get("observaciones") || "").toString().trim() || null,
         dias_acumulados: daysSince,
+        fotos: state.careDraftPhotos.slice(),
         created_at: new Date().toISOString()
       };
       writeTable("care_events", [row, ...readTable("care_events")]);
-      state.reportTab = "timelines";
+      state.careDraftPhotos = [];
+      state.reportTab = "graficos";
       toast("Cuidado / lavado guardado");
       render();
     }
@@ -1528,6 +1677,213 @@
       writeTable("care_events", readTable("care_events").filter((c) => c.id !== id));
       toast("Registro de cuidado eliminado");
       render();
+    }
+
+    function computeReportTelemetry(current, wears, cares) {
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      // 1. Activity stats
+      const actMap = new Map();
+      wears.forEach((ev) => {
+        const list = Array.isArray(ev.actividades) ? ev.actividades : [];
+        if (list.length) {
+          list.forEach((a) => {
+            const key = (a.actividad === "custom" && a.actividad_custom) ? a.actividad_custom : (a.actividad || "office");
+            const mins = Number(a.h || 0) * 60 + Number(a.m || 0);
+            const prev = actMap.get(key) || { minutes: 0, wears: 0 };
+            actMap.set(key, { minutes: prev.minutes + mins, wears: prev.wears + 1 });
+          });
+        } else {
+          const prev = actMap.get("office") || { minutes: 0, wears: 0 };
+          actMap.set("office", { minutes: prev.minutes + (ev.duracion_min || 0), wears: prev.wears + 1 });
+        }
+      });
+      const activityStats = Array.from(actMap.entries())
+        .map(([key, v]) => ({ key, minutes: v.minutes, hours: Number((v.minutes / 60).toFixed(1)), wears: v.wears }))
+        .filter((x) => x.minutes > 0)
+        .sort((a, b) => b.minutes - a.minutes);
+
+      // 2. Quarterly pace
+      const qMap = new Map();
+      wears.forEach((ev) => {
+        if (!ev.fecha || ev.fecha.length < 7) return;
+        const y = ev.fecha.slice(0, 4);
+        const m = parseInt(ev.fecha.slice(5, 7), 10) || 1;
+        const q = Math.ceil(m / 3);
+        const key = y + "-T" + q;
+        const prev = qMap.get(key) || { wears: 0, minutes: 0 };
+        qMap.set(key, { wears: prev.wears + 1, minutes: prev.minutes + (ev.duracion_min || 0) });
+      });
+      const quarterlyPace = Array.from(qMap.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([label, v]) => ({ label, wears: v.wears, hours: Number((v.minutes / 60).toFixed(1)) }));
+
+      // 3. Storage lapses
+      const points = [];
+      wears.forEach((w) => {
+        if (!w.fecha) return;
+        points.push({ date: w.fecha, mode: w.almacenamiento_modo || "guindado", fanDailyMin: w.ventilador ? (w.ventilador_horas_dia || 60) : 0, createdAt: w.created_at || "" });
+      });
+      cares.forEach((c) => {
+        if (!c.fecha) return;
+        points.push({ date: c.fecha, mode: "guindado", fanDailyMin: 0, createdAt: c.created_at || "" });
+      });
+      points.sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.createdAt.localeCompare(b.createdAt)));
+
+      const lapses = [];
+      const totalsByMode = { guindado: 0, doblado: 0, enrollado: 0 };
+      let fanDays = 0, fanTotalMin = 0;
+      for (let i = 0; i < points.length; i++) {
+        const curr = points[i];
+        const open = i + 1 >= points.length;
+        const to = open ? todayIso : points[i + 1].date;
+        const dStart = new Date(curr.date).getTime();
+        const dEnd = new Date(to).getTime();
+        const days = (!isNaN(dStart) && !isNaN(dEnd)) ? Math.max(0, Math.floor((dEnd - dStart) / 86400000)) : 0;
+        if (days === 0 && !open) continue;
+        lapses.push({ from: curr.date, to, mode: curr.mode, days, open, fanDailyMin: curr.fanDailyMin });
+        totalsByMode[curr.mode] = (totalsByMode[curr.mode] || 0) + days;
+        if (curr.fanDailyMin > 0) {
+          fanDays += days;
+          fanTotalMin += days * curr.fanDailyMin;
+        }
+      }
+
+      // 4. Evolution photos chronologically
+      const photos = [];
+      if (current.foto_portada_url) {
+        photos.push({ id: "cover-" + current.id, url: current.foto_portada_url, date: current.fecha_inicio, kind: "ficha", title: "Foto inicial (Día 1)" });
+      }
+      const evCombined = [
+        ...wears.map((w) => ({ kind: "uso", date: w.fecha, title: "Postura (" + w.fecha + ")", fotos: Array.isArray(w.fotos) ? w.fotos : [] })),
+        ...cares.map((c) => ({ kind: "lavado", date: c.fecha, title: "Cuidado: " + c.metodo + " (" + c.fecha + ")", fotos: Array.isArray(c.fotos) ? c.fotos : [] }))
+      ].sort((a, b) => a.date.localeCompare(b.date));
+
+      evCombined.forEach((ev) => {
+        ev.fotos.forEach((ph) => {
+          const url = typeof ph === "string" ? ph : ph?.url;
+          if (url) photos.push({ id: ph.id || genId(), url, date: ev.date, kind: ev.kind, title: ph.label || ev.title });
+        });
+      });
+
+      return { activityStats, quarterlyPace, lapses, totalsByMode, fanDays, fanTotalMin, photos };
+    }
+
+    function renderActivityChartSvg(activityStats) {
+      if (!activityStats.length) return `<p style="font-size:0.86rem;color:var(--muted-fg);text-align:center;padding:28px 0;">Sin horas de actividad registradas todavía.</p>`;
+      const maxH = Math.max(...activityStats.map((s) => s.hours), 1);
+      const svgH = Math.max(150, activityStats.length * 42 + 64);
+      const bottomY = activityStats.length * 42 + 28;
+      const ticks = [0, 0.5, 1].map((f) => {
+        const x = 155 + f * 340;
+        const val = (maxH * f).toFixed(1);
+        return `<line x1="${x}" y1="28" x2="${x}" y2="${bottomY}" stroke="#e4ded4" ${f === 0 ? "" : 'stroke-dasharray="3 3"'} /><text x="${x}" y="${bottomY + 15}" text-anchor="middle" fill="#5b6478" font-size="10" font-weight="600">${val}h</text>`;
+      }).join("");
+      const bars = activityStats.map((s, i) => {
+        const y = 34 + i * 42;
+        const lbl = ACTIVIDADES.find((x) => x.value === s.key)?.label || s.key;
+        const shortLbl = lbl.length > 20 ? lbl.slice(0, 19) + "…" : lbl;
+        const w = Math.max(8, (s.hours / maxH) * 340);
+        return `<text x="148" y="${y + 18}" text-anchor="end" fill="#0f172a" font-size="11" font-weight="600">${esc(shortLbl)}</text>
+          <rect x="155" y="${y + 4}" width="340" height="20" rx="6" fill="#f1ede6" />
+          <rect x="155" y="${y + 4}" width="${w}" height="20" rx="6" fill="#142444" />
+          <text x="${Math.min(532, 162 + w)}" y="${y + 18}" fill="#c86d3b" font-size="11" font-weight="700">${s.hours}h</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 540 ${svgH}" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
+        <text x="14" y="16" fill="#5b6478" font-size="11" font-weight="700">Eje Y: Actividad realizada</text>
+        ${ticks}${bars}
+        <text x="325" y="${activityStats.length * 42 + 58}" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje X: Tiempo acumulado (horas)</text>
+      </svg>`;
+    }
+
+    function renderStorageChartSvg(totalsByMode) {
+      const items = [
+        { label: "Guindado / colgado", days: totalsByMode.guindado || 0, color: "#059669" },
+        { label: "Doblado 3-Fold", days: totalsByMode.doblado || 0, color: "#c86d3b" },
+        { label: "Enrollado", days: totalsByMode.enrollado || 0, color: "#0369a1" }
+      ];
+      const total = items.reduce((s, i) => s + i.days, 0);
+      if (!total) return `<p style="font-size:0.86rem;color:var(--muted-fg);text-align:center;padding:28px 0;">Sin lapsos de almacenamiento calculados aún.</p>`;
+      const maxD = Math.max(...items.map((i) => i.days), 1);
+      const ticks = [0, 0.5, 1].map((f) => {
+        const y = 170 - f * 130;
+        const val = Math.round(maxD * f);
+        return `<line x1="64" y1="${y}" x2="475" y2="${y}" stroke="#e4ded4" ${f === 0 ? "" : 'stroke-dasharray="3 3"'} /><text x="56" y="${y + 4}" text-anchor="end" fill="#5b6478" font-size="10" font-weight="600">${val}d</text>`;
+      }).join("");
+      const bars = items.map((it, idx) => {
+        const colW = 76;
+        const x = 96 + idx * 128;
+        const h = it.days > 0 ? Math.max(8, (it.days / maxD) * 130) : 0;
+        const y = 170 - h;
+        const pct = Math.round((it.days / total) * 100);
+        return `<text x="${x + colW / 2}" y="${y - 7}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">${it.days}d (${pct}%)</text>
+          <rect x="${x}" y="${y}" width="${colW}" height="${h}" rx="7" fill="${it.color}" />
+          <text x="${x + colW / 2}" y="190" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">${it.label}</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 500 230" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
+        <text x="-115" y="16" transform="rotate(-90)" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje Y: Tiempo de reposo (días)</text>
+        ${ticks}${bars}
+        <text x="270" y="218" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje X: Modo de almacenamiento</text>
+      </svg>`;
+    }
+
+    function renderQuarterlyPaceSvg(quarterlyPace) {
+      if (!quarterlyPace.length) return `<p style="font-size:0.86rem;color:var(--muted-fg);text-align:center;padding:28px 0;">Sin posturas registradas para graficar por trimestre.</p>`;
+      const maxW = Math.max(...quarterlyPace.map((q) => q.wears), 1);
+      const ticks = [0, 0.5, 1].map((f) => {
+        const y = 165 - f * 125;
+        const val = Math.round(maxW * f);
+        return `<line x1="64" y1="${y}" x2="615" y2="${y}" stroke="#e4ded4" ${f === 0 ? "" : 'stroke-dasharray="3 3"'} /><text x="56" y="${y + 4}" text-anchor="end" fill="#5b6478" font-size="10" font-weight="600">${val}</text>`;
+      }).join("");
+      const bars = quarterlyPace.map((q, idx) => {
+        const areaW = 530;
+        const colW = Math.min(64, Math.floor(areaW / quarterlyPace.length) - 14);
+        const step = areaW / quarterlyPace.length;
+        const x = 75 + idx * step + (step - colW) / 2;
+        const h = Math.max(8, (q.wears / maxW) * 125);
+        const y = 165 - h;
+        return `<text x="${x + colW / 2}" y="${y - 7}" text-anchor="middle" fill="#142444" font-size="11" font-weight="700">${q.wears} (${q.hours}h)</text>
+          <rect x="${x}" y="${y}" width="${colW}" height="${h}" rx="6" fill="#c86d3b" />
+          <text x="${x + colW / 2}" y="185" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">${esc(q.label)}</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 640 225" style="width:100%;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
+        <text x="-105" y="16" transform="rotate(-90)" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje Y: Posturas (cantidad)</text>
+        ${ticks}${bars}
+        <text x="340" y="213" text-anchor="middle" fill="#5b6478" font-size="11" font-weight="700">Eje X: Trimestre (Año-Trimestre)</text>
+      </svg>`;
+    }
+
+    function exportStandaloneHtml() {
+      const garments = readTable("garments");
+      const current = garments.find((g) => g.id === state.selectedGarmentId);
+      if (!current) return;
+      const wears = readTable("wear_events").filter((w) => w.garment_id === current.id);
+      const cares = readTable("care_events").filter((c) => c.garment_id === current.id);
+      const tel = computeReportTelemetry(current, wears, cares);
+      const totalHrs = (wears.reduce((s, w) => s + (Number(w.duracion_min) || 0), 0) / 60).toFixed(1);
+      const daysSince = Math.max(1, Math.floor((Date.now() - new Date(current.fecha_inicio).getTime()) / 86400000));
+      const title = ((current.marca || current.tipo) + " " + (current.modelo || "")).trim();
+      const today = new Date().toISOString().slice(0, 10);
+
+      const htmlDoc = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Reporte ${esc(title)} — Denim Fading Tracker | QCI Labs</title>
+<style>body{font-family:"Segoe UI",system-ui,sans-serif;background:#faf7f2;color:#0f172a;padding:32px 20px;line-height:1.5;margin:0}.wrap{max-width:960px;margin:0 auto}.head{background:#111d38;color:#fff;padding:26px;border-radius:14px;margin-bottom:20px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}.card{background:#fff;border:1px solid #e4ded4;border-radius:12px;padding:18px;margin-bottom:16px}.kpi b{font-size:1.6rem;display:block;color:#142444}table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:8px 10px;border-bottom:1px solid #e4ded4;text-align:left}th{color:#5b6478;font-size:.75rem;text-transform:uppercase}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.ph{border:1px solid #e4ded4;border-radius:10px;overflow:hidden}.ph img{width:100%;height:170px;object-fit:cover;display:block}.ph span{display:block;padding:8px;font-size:.76rem;color:#5b6478}</style>
+</head><body><div class="wrap">
+<div class="head"><div style="font-size:.75rem;text-transform:uppercase;color:#e08a5a;font-weight:700">Denim Fading Tracker · QCI Labs</div><h1 style="margin:6px 0 4px">${esc(title)}</h1><div style="font-size:.86rem;color:#cbd5e1">Inicio: ${esc(current.fecha_inicio)} · Generado: ${today}</div></div>
+<div class="kpis"><div class="card kpi"><b>${wears.length}</b>Posturas</div><div class="card kpi"><b>${totalHrs}h</b>Horas totales</div><div class="card kpi"><b>${cares.length}</b>Cuidados / Lavados</div><div class="card kpi"><b>${daysSince}d</b>Edad en rotación</div></div>
+<div class="card"><h3>Horas por actividad</h3>${renderActivityChartSvg(tel.activityStats)}</div>
+<div class="card"><h3>Días por almacenamiento</h3>${renderStorageChartSvg(tel.totalsByMode)}</div>
+<div class="card"><h3>Ritmo por trimestre</h3>${renderQuarterlyPaceSvg(tel.quarterlyPace)}</div>
+${tel.photos.length ? `<div class="card"><h3>Evolución fotográfica (${tel.photos.length})</h3><div class="photos">${tel.photos.map((p) => `<div class="ph"><img src="${p.url}" alt="${esc(p.title)}"><span>${esc(p.title)}</span></div>`).join("")}</div></div>` : ""}
+</div></body></html>`;
+
+      const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = u;
+      a.download = "denim-fading-report-" + (title.replace(/[^a-zA-Z0-9_-]/g, "_") || "prenda") + "-" + today + ".html";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 5000);
+      toast("Reporte HTML descargado");
     }
 
     function viewReport() {
@@ -1565,8 +1921,13 @@
       const waterWashes = cares.filter((c) => ["lavadora", "tina", "soaking"].includes(c.metodo)).length;
       const dryCares = cares.length - waterWashes;
       const daysSince = Math.max(1, Math.floor((Date.now() - new Date(current.fecha_inicio).getTime()) / 86400000));
-
       const draftTotalMin = state.wearActivities.reduce((s, a) => s + Number(a.h || 0) * 60 + Number(a.m || 0), 0);
+
+      const tel = computeReportTelemetry(current, wears, cares);
+      window.__reportPhotos = tel.photos;
+      const initPh = tel.photos.find((p) => p.kind === "ficha") || tel.photos[0];
+      const latestPh = (tel.photos.length > 1 && tel.photos[tel.photos.length - 1].id !== initPh?.id) ? tel.photos[tel.photos.length - 1] : null;
+      const storeNames = { guindado: "Guindado / colgado", doblado: "Doblado 3-Fold", enrollado: "Enrollado" };
 
       return `
         <section class="section">
@@ -1574,17 +1935,23 @@
             <div class="page-header">
               <div>
                 <span class="eyebrow">Analítica de Desgaste &amp; Evolución</span>
-                <h1 class="page-title">Bitácora Selvedge</h1>
+                <h1 class="page-title">Bitácora Selvedge &amp; Reportería</h1>
               </div>
-              <div style="min-width:290px;">
-                <label style="display:block;font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted-fg);margin-bottom:4px;">Prenda seleccionada</label>
-                <select class="input" onchange="state.selectedGarmentId=this.value;render()">
-                  ${garments.map((g) => `
-                    <option value="${esc(g.id)}" ${g.id === current.id ? "selected" : ""}>
-                      ${esc(g.marca || g.tipo)} ${g.modelo ? "· " + esc(g.modelo) : ""} ${g.estado === "activo" ? "(Activa)" : ""}
-                    </option>
-                  `).join("")}
-                </select>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+                <div style="min-width:260px;">
+                  <label style="display:block;font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--muted-fg);margin-bottom:4px;">Prenda seleccionada</label>
+                  <select class="input" onchange="state.selectedGarmentId=this.value;render()">
+                    ${garments.map((g) => `
+                      <option value="${esc(g.id)}" ${g.id === current.id ? "selected" : ""}>
+                        ${esc(g.marca || g.tipo)} ${g.modelo ? "· " + esc(g.modelo) : ""} ${g.estado === "activo" ? "(Activa)" : ""}
+                      </option>
+                    `).join("")}
+                  </select>
+                </div>
+                <div class="no-print" style="display:flex;gap:8px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">📄 Exportar PDF</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="exportStandaloneHtml()">🌐 Exportar HTML</button>
+                </div>
               </div>
             </div>
 
@@ -1611,7 +1978,10 @@
               </div>
             </div>
 
-            <div class="tabs">
+            <div class="tabs no-print">
+              <button class="btn btn-sm ${state.reportTab === "graficos" ? "btn-primary" : "btn-outline"}" onclick="state.reportTab='graficos';render()">
+                Gráficos &amp; Evolución (${tel.photos.length} fotos)
+              </button>
               <button class="btn btn-sm ${state.reportTab === "timelines" ? "btn-primary" : "btn-outline"}" onclick="state.reportTab='timelines';render()">
                 Timelines separados (${wears.length + cares.length})
               </button>
@@ -1622,6 +1992,108 @@
                 + Registrar Lavado / Cuidado
               </button>
             </div>
+
+            ${state.reportTab === "graficos" ? `
+              <div style="display:grid;gap:22px;">
+                <div class="grid-2">
+                  <div class="card" style="padding:22px;">
+                    <span class="eyebrow">Telemetría de fricción</span>
+                    <h2 style="font-family:var(--font-serif);font-size:1.2rem;margin-bottom:12px;">Horas acumuladas por actividad</h2>
+                    ${renderActivityChartSvg(tel.activityStats)}
+                  </div>
+                  <div class="card" style="padding:22px;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;">
+                      <div>
+                        <span class="eyebrow">Reposado y aireación</span>
+                        <h2 style="font-family:var(--font-serif);font-size:1.2rem;">Días por modo de almacenamiento</h2>
+                      </div>
+                      ${tel.fanDays > 0 ? `<span class="badge badge-sky">💨 Ventilador: ${tel.fanDays}d (${Math.round(tel.fanTotalMin / 60)}h)</span>` : ""}
+                    </div>
+                    ${renderStorageChartSvg(tel.totalsByMode)}
+                  </div>
+                </div>
+
+                <div class="card" style="padding:22px;">
+                  <span class="eyebrow">Tendencia temporal</span>
+                  <h2 style="font-family:var(--font-serif);font-size:1.2rem;margin-bottom:12px;">Ritmo de posturas por trimestre</h2>
+                  ${renderQuarterlyPaceSvg(tel.quarterlyPace)}
+                </div>
+
+                <div class="card" style="padding:22px;">
+                  <span class="eyebrow">Evolución visual del fade</span>
+                  <h2 style="font-family:var(--font-serif);font-size:1.25rem;margin-bottom:14px;">Comparativa de evolución (Inicial vs. Más reciente)</h2>
+                  ${tel.photos.length === 0 ? `
+                    <div style="border:1px dashed var(--border);border-radius:12px;padding:28px;text-align:center;color:var(--muted-fg);font-size:0.86rem;">
+                      📷 Aún no hay fotografías en esta prenda. Cargá una foto en la ficha o al registrar una postura/lavado para ver la comparativa lado a lado.
+                    </div>
+                  ` : `
+                    <div class="grid-2">
+                      ${initPh ? `
+                        <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg);">
+                          <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:0.78rem;">
+                            <strong>Estado inicial</strong>
+                            <span style="color:var(--muted-fg);">${fmtDate(initPh.date)}</span>
+                          </div>
+                          <img src="${initPh.url}" alt="Inicial" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:pointer;" onclick="openPhotoViewer(window.__reportPhotos, ${tel.photos.findIndex((p) => p.id === initPh.id)})" />
+                        </div>
+                      ` : ""}
+                      <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--bg);">
+                        <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;font-size:0.78rem;">
+                          <strong>Estado más reciente</strong>
+                          ${latestPh ? `<span style="color:var(--muted-fg);">${fmtDate(latestPh.date)}</span>` : ""}
+                        </div>
+                        ${latestPh
+                          ? `<img src="${latestPh.url}" alt="Reciente" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:pointer;" onclick="openPhotoViewer(window.__reportPhotos, ${tel.photos.findIndex((p) => p.id === latestPh.id)})" />`
+                          : `<div style="aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;color:var(--muted-fg);font-size:0.82rem;">⏳ Agregá una segunda foto en una postura o lavado futuro para comparar el progreso lado a lado.</div>`}
+                      </div>
+                    </div>
+                  `}
+                </div>
+
+                ${tel.photos.length > 0 ? `
+                  <div class="card" style="padding:22px;">
+                    <h2 style="font-family:var(--font-serif);font-size:1.25rem;margin-bottom:4px;">Galería cronológica (${tel.photos.length})</h2>
+                    <p style="font-size:0.78rem;color:var(--muted-fg);margin-bottom:14px;">Tocá cualquier foto para abrir el visor en pantalla completa.</p>
+                    <div class="gallery-grid">
+                      ${tel.photos.map((ph, idx) => `
+                        <button type="button" class="gallery-card" onclick="openPhotoViewer(window.__reportPhotos, ${idx})">
+                          <img src="${ph.url}" alt="${esc(ph.title)}" />
+                          <div class="gallery-meta">
+                            <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ph.title)}</strong>
+                            <span style="color:var(--muted-fg);">${fmtDate(ph.date)}</span>
+                          </div>
+                        </button>
+                      `).join("")}
+                    </div>
+                  </div>
+                ` : ""}
+
+                <div class="grid-2">
+                  <div class="card" style="padding:22px;">
+                    <h3 style="font-family:var(--font-serif);font-size:1.15rem;margin-bottom:12px;">Desglose por actividad</h3>
+                    ${tel.activityStats.length === 0 ? `<p style="font-size:0.84rem;color:var(--muted-fg);">Sin actividades.</p>` : `
+                      <table class="tbl">
+                        <thead><tr><th>Actividad</th><th style="text-align:right;">Horas</th><th style="text-align:right;">Posturas</th></tr></thead>
+                        <tbody>
+                          ${tel.activityStats.map((s) => `<tr><td>${esc(ACTIVIDADES.find((x) => x.value === s.key)?.label || s.key)}</td><td style="text-align:right;font-family:var(--font-mono);">${s.hours}h</td><td style="text-align:right;font-family:var(--font-mono);">${s.wears}</td></tr>`).join("")}
+                        </tbody>
+                      </table>
+                    `}
+                  </div>
+                  <div class="card" style="padding:22px;">
+                    <h3 style="font-family:var(--font-serif);font-size:1.15rem;margin-bottom:12px;">Lapsos de almacenamiento (${tel.lapses.length})</h3>
+                    ${tel.lapses.length === 0 ? `<p style="font-size:0.84rem;color:var(--muted-fg);">Sin lapsos.</p>` : `
+                      <table class="tbl">
+                        <thead><tr><th>Desde</th><th>Hasta</th><th>Modo</th><th style="text-align:right;">Días</th></tr></thead>
+                        <tbody>
+                          ${tel.lapses.map((l) => `<tr><td>${fmtDate(l.from)}</td><td>${fmtDate(l.to)}${l.open ? ' <span style="color:var(--emerald);font-size:0.7rem;">(abierto)</span>' : ""}</td><td>${esc(storeNames[l.mode] || l.mode)}</td><td style="text-align:right;font-family:var(--font-mono);font-weight:700;">${l.days}d</td></tr>`).join("")}
+                        </tbody>
+                      </table>
+                    `}
+                  </div>
+                </div>
+              </div>
+            ` : ""}
 
             ${state.reportTab === "wear" ? `
               <form class="card form-card selvedge-edge" onsubmit="submitWearEvent(event)">
@@ -1670,13 +2142,12 @@
                   <label>Reposo al terminar la postura</label>
                   <div class="choice-grid">
                     ${[
-                      ["guindado", "Guindado / Colgado", "Ventila humedad natural"],
-                      ["doblado", "Doblado 3-fold", "Mantiene pliegues marcados"],
-                      ["enrollado", "Enrollado", "Viaje o equipaje compacto"]
-                    ].map(([val, lbl, hint]) => `
+                      ["guindado", "Guindado / colgado"],
+                      ["doblado", "Doblado 3-Fold"],
+                      ["enrollado", "Enrollado"]
+                    ].map(([val, lbl]) => `
                       <button type="button" class="choice-btn ${state.wearStorage === val ? "selected" : ""}" onclick="state.wearStorage='${val}';render()">
                         <strong>${lbl}</strong>
-                        <span>${hint}</span>
                       </button>
                     `).join("")}
                   </div>
@@ -1695,8 +2166,29 @@
                   ` : ""}
                 </div>
 
+                <div class="field">
+                  <label>Fotos del desgaste / postura (opcional — sin GPS/EXIF)</label>
+                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                      📷 Elegir fotos
+                      <input type="file" accept="image/*" multiple style="display:none;" onchange="handlePhotoPick(this, 'wear')" />
+                    </label>
+                    <span style="font-size:0.78rem;color:var(--muted-fg);">${state.wearDraftPhotos.length ? state.wearDraftPhotos.length + " foto(s) lista(s)" : "Ninguna foto seleccionada"}</span>
+                  </div>
+                  ${state.wearDraftPhotos.length ? `
+                    <div class="photo-strip">
+                      ${state.wearDraftPhotos.map((p) => `
+                        <div class="photo-thumb-wrap">
+                          <img src="${p.url}" alt="Postura" />
+                          <button type="button" class="photo-del-btn" onclick="state.wearDraftPhotos=state.wearDraftPhotos.filter(x=>x.id!=='${p.id}');render()">✕</button>
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+
                 <div style="display:flex;justify-content:flex-end;gap:10px;">
-                  <button type="button" class="btn btn-outline" onclick="state.reportTab='timelines';render()">Cancelar</button>
+                  <button type="button" class="btn btn-outline" onclick="state.reportTab='graficos';render()">Cancelar</button>
                   <button type="submit" class="btn btn-copper">Guardar postura</button>
                 </div>
               </form>
@@ -1742,8 +2234,29 @@
                   <textarea name="observaciones" rows="3" class="input" placeholder="Ej. Remojo frío 40 min del revés, secado colgado a la sombra…"></textarea>
                 </div>
 
+                <div class="field">
+                  <label>Fotos después del lavado / cuidado (opcional — sin GPS/EXIF)</label>
+                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                      📷 Elegir fotos
+                      <input type="file" accept="image/*" multiple style="display:none;" onchange="handlePhotoPick(this, 'care')" />
+                    </label>
+                    <span style="font-size:0.78rem;color:var(--muted-fg);">${state.careDraftPhotos.length ? state.careDraftPhotos.length + " foto(s) lista(s)" : "Ninguna foto seleccionada"}</span>
+                  </div>
+                  ${state.careDraftPhotos.length ? `
+                    <div class="photo-strip">
+                      ${state.careDraftPhotos.map((p) => `
+                        <div class="photo-thumb-wrap">
+                          <img src="${p.url}" alt="Lavado" />
+                          <button type="button" class="photo-del-btn" onclick="state.careDraftPhotos=state.careDraftPhotos.filter(x=>x.id!=='${p.id}');render()">✕</button>
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+
                 <div style="display:flex;justify-content:flex-end;gap:10px;">
-                  <button type="button" class="btn btn-outline" onclick="state.reportTab='timelines';render()">Cancelar</button>
+                  <button type="button" class="btn btn-outline" onclick="state.reportTab='graficos';render()">Cancelar</button>
                   <button type="submit" class="btn btn-primary">Guardar cuidado / lavado</button>
                 </div>
               </form>
@@ -1762,13 +2275,14 @@
                   ${wears.length === 0 ? `<p style="font-size:0.86rem;color:var(--muted-fg);text-align:center;padding:28px 0;">Aún no hay posturas registradas.</p>` : wears.map((w) => {
                     const h = Math.floor((w.duracion_min || 0) / 60);
                     const m = (w.duracion_min || 0) % 60;
+                    const evPh = Array.isArray(w.fotos) ? w.fotos : [];
                     return `
                       <div class="timeline-item">
                         <div>
                           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;">
                             <strong style="font-size:0.88rem;">${fmtDate(w.fecha)}</strong>
                             <span class="badge badge-indigo" style="font-family:var(--font-mono);">${h}h${m ? " " + m + "m" : ""}</span>
-                            ${w.almacenamiento_modo ? `<span class="badge badge-muted">${esc(w.almacenamiento_modo)}</span>` : ""}
+                            ${w.almacenamiento_modo ? `<span class="badge badge-muted">${esc(storeNames[w.almacenamiento_modo] || w.almacenamiento_modo)}</span>` : ""}
                             ${w.ventilador ? `<span class="badge badge-sky">💨 Ventilador</span>` : ""}
                           </div>
                           <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -1779,8 +2293,9 @@
                               return `<span style="font-size:0.74rem;background:var(--muted);color:var(--muted-fg);padding:2px 8px;border-radius:6px;">${esc(lbl)} (${act.h}h${act.m ? " " + act.m + "m" : ""})</span>`;
                             }).join("")}
                           </div>
+                          ${evPh.length ? `<div class="photo-strip">${evPh.map((p) => p?.url ? `<div class="photo-thumb-wrap" style="width:52px;height:52px;"><img src="${p.url}" alt="Foto postura" /></div>` : "").join("")}</div>` : ""}
                         </div>
-                        <button class="btn-ghost-danger" onclick="deleteWear('${esc(w.id)}')">✕</button>
+                        <button class="btn-ghost-danger no-print" onclick="deleteWear('${esc(w.id)}')">✕</button>
                       </div>
                     `;
                   }).join("")}
@@ -1796,6 +2311,7 @@
                   </div>
                   ${cares.length === 0 ? `<p style="font-size:0.86rem;color:var(--muted-fg);text-align:center;padding:28px 0;">Puro raw intacto: cero lavados registrados.</p>` : cares.map((c) => {
                     const mLabel = CARE_METODOS.find((x) => x.value === c.metodo)?.label || c.metodo;
+                    const evPh = Array.isArray(c.fotos) ? c.fotos : [];
                     return `
                       <div class="timeline-item">
                         <div>
@@ -1805,8 +2321,9 @@
                             ${c.aditivo ? `<span style="font-size:0.76rem;color:var(--muted-fg);">· ${esc(c.aditivo)}</span>` : ""}
                           </div>
                           ${c.observaciones ? `<p style="font-size:0.8rem;color:var(--muted-fg);">${esc(c.observaciones)}</p>` : ""}
+                          ${evPh.length ? `<div class="photo-strip">${evPh.map((p) => p?.url ? `<div class="photo-thumb-wrap" style="width:52px;height:52px;"><img src="${p.url}" alt="Foto cuidado" /></div>` : "").join("")}</div>` : ""}
                         </div>
-                        <button class="btn-ghost-danger" onclick="deleteCare('${esc(c.id)}')">✕</button>
+                        <button class="btn-ghost-danger no-print" onclick="deleteCare('${esc(c.id)}')">✕</button>
                       </div>
                     `;
                   }).join("")}
@@ -1897,7 +2414,7 @@
             <div class="page-header">
               <div>
                 <span class="eyebrow">Comunidad Selvedge</span>
-                <h1 class="page-title">Market de Mezclilla</h1>
+                <h1 class="page-title">Market de Mezclilla y Otros Tipos de Telas</h1>
                 <p style="font-size:0.88rem;color:var(--muted-fg);">Piezas seleccionadas con trazabilidad de uso, gramaje y medidas verificadas.</p>
               </div>
               <button class="btn ${state.marketFormOpen ? "btn-outline" : "btn-copper"}" onclick="state.marketFormOpen=!state.marketFormOpen;render()">

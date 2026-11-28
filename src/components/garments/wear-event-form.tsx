@@ -2,7 +2,10 @@
 
 import { useState, useCallback } from "react";
 import { Plus, Trash2, Wind, CheckCircle2 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { useWearEvents } from "@/hooks/use-wear-events";
+import { PhotoPicker } from "@/components/shared/photo-picker";
+import type { StoredPhoto } from "@/lib/photos";
 
 interface WearEventFormProps {
   garmentId: string;
@@ -26,10 +29,10 @@ export const ACTIVIDADES_BASE = [
 
 type AlmacenamientoModo = "guindado" | "doblado" | "enrollado";
 
-const ALMACENAMIENTO_OPTIONS: { value: AlmacenamientoModo; label: string; hint: string }[] = [
-  { value: "guindado", label: "Guindado / Colgado", hint: "Ventila humedad natural" },
-  { value: "doblado", label: "Doblado 3-fold", hint: "Mantiene pliegues marcados" },
-  { value: "enrollado", label: "Enrollado", hint: "Viaje o equipaje compacto" },
+const ALMACENAMIENTO_OPTIONS: { value: AlmacenamientoModo; label: string }[] = [
+  { value: "guindado", label: "Guindado / colgado" },
+  { value: "doblado", label: "Doblado 3-Fold" },
+  { value: "enrollado", label: "Enrollado" },
 ];
 
 export function WearEventForm({
@@ -37,6 +40,7 @@ export function WearEventForm({
   onSave,
   onCancel,
 }: WearEventFormProps) {
+  const { user } = useAuth();
   const { createWearEvent } = useWearEvents(garmentId);
 
   const [actividades, setActividades] = useState<
@@ -61,6 +65,7 @@ export function WearEventForm({
   const [fanH, setFanH] = useState("2");
   const [fanM, setFanM] = useState("0");
   const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
+  const [photos, setPhotos] = useState<StoredPhoto[]>([]);
   const [error, setError] = useState("");
   const [savedToast, setSavedToast] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -122,10 +127,11 @@ export function WearEventForm({
         ventilador_horas_dia: ventilador
           ? Number(fanH || 0) * 60 + Number(fanM || 0)
           : 0,
-        fotos: [],
+        fotos: photos,
       });
 
       if (err) throw err;
+      setPhotos([]);
       setSavedToast(true);
       onSave?.();
     } catch (err: unknown) {
@@ -300,7 +306,6 @@ export function WearEventForm({
               }`}
             >
               <span className="block text-sm font-semibold">{o.label}</span>
-              <span className="block text-xs text-muted-foreground">{o.hint}</span>
             </button>
           ))}
         </div>
@@ -343,6 +348,15 @@ export function WearEventForm({
           </div>
         )}
       </div>
+
+      <PhotoPicker
+        label="Fotos del desgaste / postura (opcional — sin metadatos GPS)"
+        userId={user?.id ?? "dev-user-001"}
+        garmentId={garmentId}
+        takenAt={fecha}
+        photos={photos}
+        onChange={setPhotos}
+      />
 
       {error && (
         <p className="rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-2 text-xs text-destructive">

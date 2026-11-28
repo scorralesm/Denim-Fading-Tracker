@@ -32,7 +32,7 @@ const FEATURES = [
     icon: Store,
     title: "Market para Puristas",
     description:
-      "Compra, vende o intercambia piezas de mezclilla cruda con historial transparente de usos, lavados y medidas reales.",
+      "Compra, vende o intercambia piezas de mezclilla cruda y otros tipos de telas con historial transparente de usos, lavados y medidas reales.",
   },
 ];
 
@@ -55,7 +55,7 @@ export default function Home() {
 
             <p className="text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed">
               Documenta con precisión artesanal tus jeans de alto gramaje,
-              chaquetas y camisas de mezclilla. Mide horas reales de desgaste,
+              chaquetas y camisas de mezclilla y otros tipos de telas. Mide horas reales de desgaste,
               espacia tus remojos y conecta con coleccionistas en el Market.
             </p>
 

@@ -1,8 +1,8 @@
 # Plan de Acción — Denim Fading Tracker (Sistema Online de Seguimiento de Prendas)
 
 > Proyecto: `C:/Users/final/AA_PROYECTOS IA/Denim fade Traking/prototipo2/`
-> Sociedad: **QCI Labs** (Sociedad Anónima, Costa Rica, Ley N° 3284) — Sello de calidad `public/images/q-logo.png` (`Q.png`) y logo corporativo `public/images/qci-logo.jpeg` (`QCI.jpeg`).
-> Estado: UI rediseñada (Selvedge Indigo & Copper), funcional al 100% en modo local y validada con `tsc --noEmit` + `next build`. Lista para vincular Supabase cloud y compilado Capacitor.
+> División / Sociedad: **QCI Labs** (Costa Rica, Ley N° 3284) — Sello de calidad `public/images/q-logo.png` y logo corporativo `public/images/qci-logo.jpeg`.
+> Estado: UI rediseñada (Selvedge Indigo & Copper), app Next.js validada (`tsc --noEmit` + `next build`) y versión autónoma directa `index.html` en raíz lista para abrir con doble clic (`file://`). Lista para vincular Supabase cloud y compilado Capacitor.
 > Contrato de continuación: este documento permite que cualquier modelo de IA retome el trabajo sin perder contexto.
 
 ---
@@ -14,12 +14,12 @@
 | Prototipo anterior | `prototipo1/` queda **congelado como referencia** (offline, IndexedDB, sin backend). No se toca más. |
 | Nuevo proyecto | `prototipo2/` — app **online** con Supabase + Auth, despliegue tipo Vercel, mobile con Capacitor. |
 | Autenticación y seguridad | Top / más cautelosa posible: MFA, RLS estricto por `user_id`, firmas de URL temporales para fotos, cookies Secure/HttpOnly/SameSite, CSP sin `unsafe-inline`, rate limiting, auditoría. |
-| Modelo de prendas | Pantalón, Jacket (denim/cuero/canvas/otro), Denim Shirt, Otro. Cada uno con combobox de marcas cotizadas (`garment_brands`) + opción "Otra". |
-| Market / Comunidad | `market_listings`, `market_interactions`, `user_follows`. RLS estricto. Fotos privadas. |
+| Modelo de prendas | Pantalón, Jacket (denim/cuero/canvas/otro), Denim Shirt, Otro (soporta mezclilla y otros tipos de telas). Cada uno con combobox de marcas cotizadas (`garment_brands`) + opción "Otra". |
+| Market / Comunidad | `market_listings`, `market_interactions`, `user_follows` para piezas de mezclilla y otros tipos de telas. RLS estricto. Fotos privadas. |
 | Boots / patina tracking | **Opción B elegida**: app/módulo aparte para monetizar separado. No se integra en esta app (evita recarga y dos nichos distintos). |
 | Monetización | Google Play Store (Android) + Mac App Store (iOS). Instalable gratuito visible en tienda; redirige al registro en línea. Compra Pro/Lifetime vía Play Billing / StoreKit, sincronizada a Supabase. |
 | Sociedad anónima | **Constitución confirmada** (QCI Labs, Costa Rica, Ley N° 3284). Base legal: `https://github.com/syntax-hq/ConformacionSA` (hoja de ruta, plan de negocios, plan sociedad y desarrollo). La cuenta de desarrollador de Google Play / Apple y los contratos de Supabase/Vercel están a nombre de la S.A. |
-| Memoria | Archivos `.md` locales + **Engram** (memoria persistente, id 112-114) y **Bitácora Debugging.md** en paralelo. |
+| Memoria | Archivos `.md` locales + **Engram** (memoria persistente, ids 112-114, 129-131) y **Bitácora Debugging.md** en paralelo. |
 
 ---
 
@@ -45,7 +45,7 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 | F2 | Migración SQL `001_initial.sql` con RLS en Supabase | ✅ Hecho | `supabase/migrations/001_initial.sql` |
 | F3 | Pantalla de login / registro con Supabase Auth | ✅ Hecho (modo dev) | `src/app/login/page.tsx`, `src/app/register/page.tsx` |
 | F4 | Ficha de prenda (alta, edición, listado) con combobox de marcas | ✅ Hecho (modo dev) | `src/components/garments/` |
-| F5 | Registro de uso (posturas), cuidado/lavado, reportería | ✅ Hecho (modo dev) | `src/app/report/page.tsx`, `src/components/garments/` |
+| F5 | Registro de uso (posturas), cuidado/lavado, reportería (gráficos con ejes X/Y explícitos, evolución fotográfica sin EXIF, comparativa, galería, lapsos y exportación PDF/HTML) | ✅ Hecho (modo dev + `index.html`) | `src/app/report/page.tsx`, `src/components/report/`, `src/lib/telemetry.ts`, `src/lib/photos.ts`, `index.html` |
 | F6 | Market / Comunidad de prendas | ✅ Hecho (modo dev) | `src/components/market/` |
 | F7 | Capacitor: Android + iOS, Play Billing / StoreKit | ⏳ Pendiente | `android/`, `ios/` |
 | F8 | Política de privacidad + Data Safety para Google Play | ✅ Hecho | `docs/POLITICA_PRIVACIDAD.md`, `docs/DATA_SAFETY.md` |
@@ -63,11 +63,12 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 5. **No exponer secrets**: `.env` nunca se commitea. Solo `.env.example` con placeholders (si la política lo permite).
 6. **IDEs y paridad i18n**: si se añade un idioma, todas las claves deben ser simétricas en todos los idiomas.
 7. **Bitácora de debugging**: registrar cada fallo, causa, fix, commit y evidencia en `Bitácora Debugging.md`.
-8. **Cierre de cada etapa (proceso obligatorio)**: al terminar cualquier etapa de planeación o del ODD:
-   - a) Anotar el cierre en **Engram** (memoria persistente del proyecto) con lo completado, decisión tomada, archivos tocados y estado.
-   - b) Pedir **confirmación al usuario** antes de continuar a la siguiente etapa.
-   - c) Actualizar al día la **Bitácora Debugging.md** con lo hecho, fallos encontrados, fixes aplicados y commits/evidencia.
-   - d) Marcar la tarea correspondiente como `done` en el plan y el todo list.
+8. **Cierre de cada etapa / comando `"haga las anotaciones"` (proceso obligatorio)**:
+   - a) Anotar en **Engram** (memoria persistente del proyecto) lo completado, decisiones, archivos tocados y reglas aprendidas.
+   - b) Actualizar la **Bitácora Debugging.md** con lo hecho, fallos encontrados, fixes aplicados y evidencia verificable.
+   - c) Actualizar **PLAN_DE_ACCION.md** si cambió algún entregable, regla o fase.
+   - d) **Git:** esperar a que el usuario indique explícitamente cuándo hacer commit/push al repositorio remoto (salvo que lo pida en el mismo mensaje).
+9. **Gráficas con ejes explícitos**: toda gráfica en reportería o telemetría debe mostrar explícitamente los nombres y unidades de las variables en el **Eje X** y el **Eje Y**.
 
 ---
 

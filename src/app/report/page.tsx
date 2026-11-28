@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -11,13 +11,34 @@ import {
   Trash2,
   Wind,
   Plus,
+  FileText,
+  Download,
 } from "lucide-react";
 import { useGarments } from "@/hooks/use-garments";
 import { useWearEvents } from "@/hooks/use-wear-events";
 import { useCareEvents } from "@/hooks/use-care-events";
 import { WearEventForm, ACTIVIDADES_BASE } from "@/components/garments/wear-event-form";
 import { CareEventForm, CARE_METODOS } from "@/components/garments/care-event-form";
+import { TelemetryCharts } from "@/components/report/telemetry-charts";
+import { FadeEvolutionGallery } from "@/components/report/fade-evolution-gallery";
+import {
+  computeActivityStats,
+  computeQuarterlyPace,
+  computeStorageLapses,
+  collectEvolutionPhotos,
+} from "@/lib/telemetry";
+import { downloadHtmlReport } from "@/lib/export-report";
 import { formatDate } from "@/lib/utils";
+
+const ACTIVITY_LABEL_MAP: Record<string, string> = Object.fromEntries(
+  ACTIVIDADES_BASE.map((a) => [a.value, a.label])
+);
+
+const STORAGE_LABEL_MAP: Record<string, string> = {
+  guindado: "Guindado / colgado",
+  doblado: "Doblado 3-Fold",
+  enrollado: "Enrollado",
+};
 
 function ReportContent() {
   const searchParams = useSearchParams();
@@ -27,7 +48,9 @@ function ReportContent() {
   const availableGarments = garments.filter((g) => g.estado !== "archivado");
 
   const [selectedGarmentId, setSelectedGarmentId] = useState<string>("");
-  const [activeTab, setActiveTab] = useState<"reporte" | "usos" | "cuidados">("reporte");
+  const [activeTab, setActiveTab] = useState<
+    "graficos" | "timelines" | "usos" | "cuidados"
+  >("graficos");
 
   useEffect(() => {
     if (garmentParam && garments.some((g) => g.id === garmentParam)) {
@@ -61,6 +84,28 @@ function ReportContent() {
       )
     : 0;
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  const activityStats = useMemo(
+    () => computeActivityStats(wearEvents),
+    [wearEvents]
+  );
+
+  const quarterlyPace = useMemo(
+    () => computeQuarterlyPace(wearEvents),
+    [wearEvents]
+  );
+
+  const storageTelemetry = useMemo(
+    () => computeStorageLapses(wearEvents, careEvents, todayIso),
+    [wearEvents, careEvents, todayIso]
+  );
+
+  const evolutionPhotos = useMemo(
+    () => collectEvolutionPhotos(currentGarment, wearEvents, careEvents),
+    [currentGarment, wearEvents, careEvents]
+  );
+
   if (!garmentsLoading && garments.length === 0) {
     return (
       <div className="card-surface p-12 text-center space-y-4">
@@ -80,36 +125,77 @@ function ReportContent() {
 
   return (
     <div className="space-y-8">
-      {/* Header + Garment Selector */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {/* Header + Garment Selector + Export */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1">
           <span className="text-xs font-bold uppercase tracking-widest text-accent">
             Analítica de Desgaste &amp; Evolución
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold">
-            Bitácora Selvedge
+            Bitácora Selvedge &amp; Reportería
           </h1>
         </div>
 
-        {availableGarments.length > 0 && (
-          <div className="w-full md:w-80 space-y-1">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Prenda seleccionada
-            </label>
-            <select
-              value={selectedGarmentId}
-              onChange={(e) => setSelectedGarmentId(e.target.value)}
-              className="input-field font-medium"
-            >
-              {garments.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.marca || g.tipo} {g.modelo ? `· ${g.modelo}` : ""}{" "}
-                  {g.estado === "activo" ? "(Activa)" : g.estado === "archivado" ? "(Archivada)" : ""}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+          {availableGarments.length > 0 && (
+            <div className="w-full sm:w-72 space-y-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Prenda seleccionada
+              </label>
+              <select
+                value={selectedGarmentId}
+                onChange={(e) => setSelectedGarmentId(e.target.value)}
+                className="input-field font-medium"
+              >
+                {garments.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.marca || g.tipo} {g.modelo ? `· ${g.modelo}` : ""}{" "}
+                    {g.estado === "activo"
+                      ? "(Activa)"
+                      : g.estado === "archivado"
+                      ? "(Archivada)"
+                      : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {currentGarment && (
+            <div className="flex items-center gap-2 no-print">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="btn-outline !py-2.5 !px-3.5 !text-xs"
+              >
+                <FileText className="h-4 w-4 text-primary" />
+                Exportar PDF
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadHtmlReport({
+                    garment: currentGarment,
+                    wearEvents,
+                    careEvents,
+                    totalHours,
+                    daysSinceStart,
+                    activityStats,
+                    activityLabels: ACTIVITY_LABEL_MAP,
+                    storageTotals: storageTelemetry.totalsByMode,
+                    lapses: storageTelemetry.lapses,
+                    quarterlyPace,
+                    photos: evolutionPhotos,
+                  })
+                }
+                className="btn-primary !py-2.5 !px-3.5 !text-xs"
+              >
+                <Download className="h-4 w-4" />
+                Exportar HTML
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* KPI Strip */}
@@ -160,12 +246,23 @@ function ReportContent() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-border pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-border pb-3 no-print">
         <button
           type="button"
-          onClick={() => setActiveTab("reporte")}
+          onClick={() => setActiveTab("graficos")}
           className={
-            activeTab === "reporte"
+            activeTab === "graficos"
+              ? "btn-primary !py-2 !px-4"
+              : "btn-outline !py-2 !px-4"
+          }
+        >
+          Gráficos &amp; Evolución ({evolutionPhotos.length} fotos)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("timelines")}
+          className={
+            activeTab === "timelines"
               ? "btn-primary !py-2 !px-4"
               : "btn-outline !py-2 !px-4"
           }
@@ -200,8 +297,8 @@ function ReportContent() {
         <div className="card-surface p-6 sm:p-8 selvedge-edge pl-7">
           <WearEventForm
             garmentId={selectedGarmentId}
-            onSave={() => setActiveTab("reporte")}
-            onCancel={() => setActiveTab("reporte")}
+            onSave={() => setActiveTab("graficos")}
+            onCancel={() => setActiveTab("graficos")}
           />
         </div>
       )}
@@ -211,16 +308,108 @@ function ReportContent() {
           <CareEventForm
             garmentId={selectedGarmentId}
             accumulatedDays={daysSinceStart}
-            onSave={() => setActiveTab("reporte")}
-            onCancel={() => setActiveTab("reporte")}
+            onSave={() => setActiveTab("graficos")}
+            onCancel={() => setActiveTab("graficos")}
           />
         </div>
       )}
 
-      {/* Dual Timelines (Lesson #10 from Bitácora: never bury washes inside wears) */}
-      {activeTab === "reporte" && (
+      {activeTab === "graficos" && (
+        <div className="space-y-8">
+          <TelemetryCharts
+            activityStats={activityStats}
+            activityLabelMap={ACTIVITY_LABEL_MAP}
+            storageTotals={storageTelemetry.totalsByMode}
+            quarterlyPace={quarterlyPace}
+            fanDays={storageTelemetry.fanDays}
+            fanTotalMin={storageTelemetry.fanTotalMin}
+          />
+
+          <FadeEvolutionGallery photos={evolutionPhotos} />
+
+          {/* Storage Lapses & Activity Table */}
+          <div className="grid lg:grid-cols-2 gap-6">
+            <section className="card-surface p-6 space-y-4">
+              <h3 className="font-serif text-xl font-bold">
+                Desglose por actividad
+              </h3>
+              {activityStats.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Sin actividades registradas.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border text-xs uppercase text-muted-foreground">
+                        <th className="py-2 text-left">Actividad</th>
+                        <th className="py-2 text-right">Horas</th>
+                        <th className="py-2 text-right">Posturas</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activityStats.map((s) => (
+                        <tr key={s.key} className="border-b border-border/60">
+                          <td className="py-2.5 font-medium">
+                            {ACTIVITY_LABEL_MAP[s.key] || s.key}
+                          </td>
+                          <td className="py-2.5 text-right font-mono">{s.hours}h</td>
+                          <td className="py-2.5 text-right font-mono">{s.wears}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <section className="card-surface p-6 space-y-4">
+              <h3 className="font-serif text-xl font-bold">
+                Lapsos de almacenamiento ({storageTelemetry.lapses.length})
+              </h3>
+              {storageTelemetry.lapses.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Sin lapsos calculados aún.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-border text-xs uppercase text-muted-foreground">
+                        <th className="py-2 text-left">Desde</th>
+                        <th className="py-2 text-left">Hasta</th>
+                        <th className="py-2 text-left">Modo</th>
+                        <th className="py-2 text-right">Días</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {storageTelemetry.lapses.map((l, idx) => (
+                        <tr key={idx} className="border-b border-border/60">
+                          <td className="py-2 text-xs">{formatDate(l.from)}</td>
+                          <td className="py-2 text-xs">
+                            {formatDate(l.to)}
+                            {l.open && (
+                              <span className="ml-1 text-[10px] font-semibold text-emerald-700">
+                                (abierto)
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2 text-xs">
+                            {STORAGE_LABEL_MAP[l.mode] || l.mode}
+                          </td>
+                          <td className="py-2 text-right font-mono font-semibold">
+                            {l.days}d
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+      )}
+
+      {/* Dual Timelines */}
+      {activeTab === "timelines" && (
         <div className="grid lg:grid-cols-2 gap-6">
-          {/* Wear Timeline */}
           <section className="card-surface p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
@@ -249,12 +438,13 @@ function ReportContent() {
                 {wearEvents.map((ev) => {
                   const hrs = Math.floor(ev.duracion_min / 60);
                   const mins = ev.duracion_min % 60;
+                  const evPhotos = Array.isArray(ev.fotos) ? ev.fotos : [];
                   return (
                     <div
                       key={ev.id}
                       className="rounded-xl border border-border bg-background p-4 flex items-start justify-between gap-3"
                     >
-                      <div className="space-y-1.5">
+                      <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold">
                             {formatDate(ev.fecha)}
@@ -263,8 +453,8 @@ function ReportContent() {
                             {hrs}h {mins > 0 ? `${mins}m` : ""}
                           </span>
                           {ev.almacenamiento_modo && (
-                            <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground capitalize">
-                              {ev.almacenamiento_modo}
+                            <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-secondary-foreground">
+                              {STORAGE_LABEL_MAP[ev.almacenamiento_modo] || ev.almacenamiento_modo}
                             </span>
                           )}
                           {ev.ventilador && (
@@ -293,13 +483,27 @@ function ReportContent() {
                             })}
                           </div>
                         )}
+                        {evPhotos.length > 0 && (
+                          <div className="flex gap-1.5 pt-1">
+                            {evPhotos.map((p: any, i: number) =>
+                              p?.url ? (
+                                <img
+                                  key={p.id || i}
+                                  src={p.url}
+                                  alt="Postura"
+                                  className="h-12 w-12 rounded-md object-cover border border-border"
+                                />
+                              ) : null
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <button
                         type="button"
                         onClick={() => void deleteWearEvent(ev.id)}
                         title="Eliminar postura"
-                        className="rounded-lg p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        className="rounded-lg p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 no-print"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -310,7 +514,6 @@ function ReportContent() {
             )}
           </section>
 
-          {/* Care / Wash Timeline */}
           <section className="card-surface p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
@@ -340,12 +543,13 @@ function ReportContent() {
                   const methodLabel =
                     CARE_METODOS.find((m) => m.value === ev.metodo)?.label ??
                     ev.metodo;
+                  const evPhotos = Array.isArray(ev.fotos) ? ev.fotos : [];
                   return (
                     <div
                       key={ev.id}
                       className="rounded-xl border border-border bg-background p-4 flex items-start justify-between gap-3"
                     >
-                      <div className="space-y-1.5">
+                      <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-semibold">
                             {formatDate(ev.fecha)}
@@ -364,13 +568,27 @@ function ReportContent() {
                             {ev.observaciones}
                           </p>
                         )}
+                        {evPhotos.length > 0 && (
+                          <div className="flex gap-1.5 pt-1">
+                            {evPhotos.map((p: any, i: number) =>
+                              p?.url ? (
+                                <img
+                                  key={p.id || i}
+                                  src={p.url}
+                                  alt="Lavado"
+                                  className="h-12 w-12 rounded-md object-cover border border-border"
+                                />
+                              ) : null
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <button
                         type="button"
                         onClick={() => void deleteCareEvent(ev.id)}
                         title="Eliminar cuidado"
-                        className="rounded-lg p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        className="rounded-lg p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 no-print"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
