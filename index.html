@@ -875,6 +875,28 @@
         talla_largo: null,
         estado: "en_pausa",
         created_at: "2026-06-02T10:00:00Z"
+      },
+      {
+        id: "dev-garment-jacket-ronaldgr",
+        user_id: "dev-user-001",
+        tipo: "jacket",
+        subtipo_jacket: "canvas",
+        marca: "Ronaldgr",
+        marca_otra: null,
+        modelo: "SCM",
+        color: "Tabaco / Ocre encerado",
+        fecha_inicio: "2026-11-17",
+        tipo_mezclilla: "RAW",
+        gramaje_valor: 10,
+        gramaje_unidad: "oz",
+        selvedge: false,
+        bragueta: "buttonfly",
+        pre_lavado: false,
+        talla_cintura: null,
+        talla_largo: null,
+        estado: "activo",
+        foto_portada_url: "docs/JACKETFRENTE.jpeg",
+        created_at: "2026-11-17T10:00:00Z"
       }
     ];
 
@@ -906,6 +928,36 @@
         ventilador: false,
         ventilador_horas_dia: 0,
         created_at: "2026-11-24T19:30:00Z"
+      },
+      {
+        id: "dev-wear-jacket-001",
+        garment_id: "dev-garment-jacket-ronaldgr",
+        fecha: "2026-11-23",
+        duracion_min: 480,
+        actividades: [
+          { actividad: "office", actividad_custom: "", h: 6, m: 0 },
+          { actividad: "walk", actividad_custom: "", h: 2, m: 0 }
+        ],
+        almacenamiento_modo: "guindado",
+        ventilador: false,
+        ventilador_horas_dia: 0,
+        fotos: [],
+        created_at: "2026-11-23T18:00:00Z"
+      },
+      {
+        id: "dev-wear-jacket-002",
+        garment_id: "dev-garment-jacket-ronaldgr",
+        fecha: "2026-11-27",
+        duracion_min: 420,
+        actividades: [
+          { actividad: "walk", actividad_custom: "", h: 4, m: 0 },
+          { actividad: "moto", actividad_custom: "", h: 3, m: 0 }
+        ],
+        almacenamiento_modo: "guindado",
+        ventilador: true,
+        ventilador_horas_dia: 120,
+        fotos: [],
+        created_at: "2026-11-27T19:30:00Z"
       }
     ];
 
@@ -933,6 +985,26 @@
         observaciones: "Cepillado en seco con crin de caballo para retirar polvo en orillo selvedge.",
         dias_acumulados: 120,
         created_at: "2026-11-15T17:00:00Z"
+      },
+      {
+        id: "dev-care-jacket-001",
+        garment_id: "dev-garment-jacket-ronaldgr",
+        fecha: "2026-11-18",
+        metodo: "modificacion",
+        centrifugado: false,
+        vinagre: false,
+        aditivo: null,
+        tipo_intervencion: "Teñido / Overdye / Encerado artesanal",
+        taller: "Hecho en casa (DIY)",
+        costo: 0,
+        observaciones: "Encerado artesanal DIY hecho en casa con mix de 50%/50% cera de abejas y parafina.",
+        dias_acumulados: 1,
+        fotos: [
+          { id: "photo-jacket-front", url: "docs/JACKETFRENTE.jpeg", label: "Frente tras encerado artesanal" },
+          { id: "photo-jacket-back", url: "docs/JACKETATRAS.jpeg", label: "Espalda tras encerado artesanal" },
+          { id: "photo-jacket-wax", url: "docs/cera.jpeg", label: "Mix 50/50 cera de abejas y parafina" }
+        ],
+        created_at: "2026-11-18T16:00:00Z"
       }
     ];
 
@@ -1076,6 +1148,21 @@
           writeTable("market_listings", DEMO_MARKET);
         }
         localStorage.setItem(SEED_KEY, "1");
+      } else {
+        // Ensure Ronaldgr SCM jacket and its initial events exist in pre-seeded localStorage
+        const storedGarments = readTable("garments");
+        if (storedGarments.length > 0 && !storedGarments.some((g) => g && g.id === "dev-garment-jacket-ronaldgr")) {
+          const jacket = DEMO_GARMENTS.find((g) => g.id === "dev-garment-jacket-ronaldgr");
+          if (jacket) {
+            writeTable("garments", [...storedGarments, jacket]);
+            const storedWears = readTable("wear_events");
+            const jacketWears = DEMO_WEARS.filter((w) => w.garment_id === "dev-garment-jacket-ronaldgr");
+            if (jacketWears.length) writeTable("wear_events", [...storedWears, ...jacketWears]);
+            const storedCares = readTable("care_events");
+            const jacketCares = DEMO_CARES.filter((c) => c.garment_id === "dev-garment-jacket-ronaldgr");
+            if (jacketCares.length) writeTable("care_events", [...storedCares, ...jacketCares]);
+          }
+        }
       }
       if (!localStorage.getItem(USER_KEY)) {
         localStorage.setItem(USER_KEY, JSON.stringify({
@@ -1687,10 +1774,15 @@
                             : `<span class="badge badge-muted">En pausa</span>`}
                         </div>
 
-                        <h3 style="font-family:var(--font-serif);font-size:1.3rem;">
-                          ${esc(g.marca || "Sin marca")}
-                          ${g.modelo ? `<span style="font-family:var(--font-sans);font-weight:400;font-size:0.96rem;color:var(--muted-fg);"> · ${esc(g.modelo)}</span>` : ""}
-                        </h3>
+                        <div style="display:flex;gap:12px;align-items:flex-start;">
+                          ${g.foto_portada_url ? `<div style="width:54px;height:54px;border-radius:10px;overflow:hidden;border:1px solid var(--border);flex-shrink:0;background:var(--muted);"><img src="${esc(g.foto_portada_url)}" alt="${esc(g.modelo || g.marca || "Prenda")}" style="width:100%;height:100%;object-fit:cover;" /></div>` : ""}
+                          <div style="flex:1;">
+                            <h3 style="font-family:var(--font-serif);font-size:1.3rem;margin:0;">
+                              ${esc(g.marca || "Sin marca")}
+                              ${g.modelo ? `<span style="font-family:var(--font-sans);font-weight:400;font-size:0.96rem;color:var(--muted-fg);"> · ${esc(g.modelo)}</span>` : ""}
+                            </h3>
+                          </div>
+                        </div>
 
                         <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:0.8rem;color:var(--muted-fg);">
                           ${g.gramaje_valor ? `<strong style="color:var(--fg);">⚖ ${esc(g.gramaje_valor)} ${esc(g.gramaje_unidad || "oz")}</strong>` : ""}

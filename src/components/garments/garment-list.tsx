@@ -88,8 +88,19 @@ export function GarmentList({ onEdit }: GarmentListProps) {
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                <div className="flex items-start gap-3">
+                  {g.foto_portada_url && (
+                    <div className="relative h-14 w-14 rounded-xl overflow-hidden border border-border shrink-0 bg-muted shadow-sm">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={g.foto_portada_url}
+                        alt={g.modelo || g.marca || "Prenda"}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-accent">
                       {TIPO_LABELS[g.tipo] ?? g.tipo}
                     </span>
@@ -114,6 +125,7 @@ export function GarmentList({ onEdit }: GarmentListProps) {
                     )}
                   </h3>
                 </div>
+              </div>
 
                 {isActive ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-700 shrink-0">

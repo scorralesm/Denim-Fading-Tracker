@@ -106,6 +106,30 @@ const DEMO_GARMENTS = [
     created_at: "2026-06-02T10:00:00Z",
     updated_at: "2026-06-02T10:00:00Z",
   },
+  {
+    id: "dev-garment-jacket-ronaldgr",
+    user_id: "dev-user-001",
+    tipo: "jacket",
+    subtipo_jacket: "canvas",
+    marca: "Ronaldgr",
+    marca_otra: null,
+    modelo: "SCM",
+    color: "Tabaco / Ocre encerado",
+    fecha_inicio: "2026-11-17",
+    tipo_mezclilla: "RAW",
+    gramaje_valor: 10,
+    gramaje_unidad: "oz",
+    selvedge: false,
+    bragueta: "buttonfly",
+    pre_lavado: false,
+    talla_cintura: null,
+    talla_largo: null,
+    estado: "activo",
+    foto_portada_url: "/images/garments/jacket-frente.jpeg",
+    archivado_en: null,
+    created_at: "2026-11-17T10:00:00Z",
+    updated_at: "2026-11-28T18:00:00Z",
+  },
 ];
 
 const DEMO_WEAR_EVENTS = [
@@ -154,6 +178,36 @@ const DEMO_WEAR_EVENTS = [
     fotos: [],
     created_at: "2026-11-20T18:00:00Z",
   },
+  {
+    id: "dev-wear-jacket-001",
+    garment_id: "dev-garment-jacket-ronaldgr",
+    fecha: "2026-11-23",
+    duracion_min: 480,
+    actividades: [
+      { actividad: "office", actividad_custom: "", h: 6, m: 0 },
+      { actividad: "walk", actividad_custom: "", h: 2, m: 0 },
+    ],
+    almacenamiento_modo: "guindado",
+    ventilador: false,
+    ventilador_horas_dia: 0,
+    fotos: [],
+    created_at: "2026-11-23T18:00:00Z",
+  },
+  {
+    id: "dev-wear-jacket-002",
+    garment_id: "dev-garment-jacket-ronaldgr",
+    fecha: "2026-11-27",
+    duracion_min: 420,
+    actividades: [
+      { actividad: "walk", actividad_custom: "", h: 4, m: 0 },
+      { actividad: "moto", actividad_custom: "", h: 3, m: 0 },
+    ],
+    almacenamiento_modo: "guindado",
+    ventilador: true,
+    ventilador_horas_dia: 120,
+    fotos: [],
+    created_at: "2026-11-27T19:30:00Z",
+  },
 ];
 
 const DEMO_CARE_EVENTS = [
@@ -182,6 +236,41 @@ const DEMO_CARE_EVENTS = [
     dias_acumulados: 120,
     fotos: [],
     created_at: "2026-11-15T17:00:00Z",
+  },
+  {
+    id: "dev-care-jacket-001",
+    garment_id: "dev-garment-jacket-ronaldgr",
+    fecha: "2026-11-18",
+    metodo: "modificacion",
+    centrifugado: false,
+    vinagre: false,
+    aditivo: null,
+    tipo_intervencion: "Teñido / Overdye / Encerado artesanal",
+    taller: "Hecho en casa (DIY)",
+    costo: 0,
+    observaciones: "Encerado artesanal DIY hecho en casa con mix de 50%/50% cera de abejas y parafina.",
+    dias_acumulados: 1,
+    fotos: [
+      {
+        id: "photo-jacket-front",
+        url: "/images/garments/jacket-frente.jpeg",
+        takenAt: "2026-11-18",
+        caption: "Frente tras encerado artesanal",
+      },
+      {
+        id: "photo-jacket-back",
+        url: "/images/garments/jacket-atras.jpeg",
+        takenAt: "2026-11-18",
+        caption: "Espalda tras encerado artesanal",
+      },
+      {
+        id: "photo-jacket-wax",
+        url: "/images/garments/cera.jpeg",
+        takenAt: "2026-11-18",
+        caption: "Mix 50/50 cera de abejas y parafina",
+      },
+    ],
+    created_at: "2026-11-18T16:00:00Z",
   },
 ];
 
@@ -303,6 +392,28 @@ function ensureSeeded() {
       }
 
       localStorage.setItem(SEED_FLAG_KEY, "1");
+    } else {
+      // Ensure Ronaldgr SCM jacket and its initial wear/care events exist in pre-seeded localStorage
+      const storedGarments = JSON.parse(localStorage.getItem(tableKey("garments")) || "[]");
+      if (Array.isArray(storedGarments) && storedGarments.length > 0 && !storedGarments.some((g: any) => g?.id === "dev-garment-jacket-ronaldgr")) {
+        const jacket = DEMO_GARMENTS.find((g) => g.id === "dev-garment-jacket-ronaldgr");
+        if (jacket) {
+          storedGarments.push(jacket);
+          localStorage.setItem(tableKey("garments"), JSON.stringify(storedGarments));
+
+          const storedWears = JSON.parse(localStorage.getItem(tableKey("wear_events")) || "[]");
+          const jacketWears = DEMO_WEAR_EVENTS.filter((w) => w.garment_id === "dev-garment-jacket-ronaldgr");
+          if (Array.isArray(storedWears) && jacketWears.length > 0) {
+            localStorage.setItem(tableKey("wear_events"), JSON.stringify([...storedWears, ...jacketWears]));
+          }
+
+          const storedCares = JSON.parse(localStorage.getItem(tableKey("care_events")) || "[]");
+          const jacketCares = DEMO_CARE_EVENTS.filter((c) => c.garment_id === "dev-garment-jacket-ronaldgr");
+          if (Array.isArray(storedCares) && jacketCares.length > 0) {
+            localStorage.setItem(tableKey("care_events"), JSON.stringify([...storedCares, ...jacketCares]));
+          }
+        }
+      }
     }
   } catch {
     // ignore storage errors

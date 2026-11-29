@@ -75,7 +75,7 @@ Tablas clave (con RLS por `user_id`): `profiles`, `garment_brands`, `garments`, 
 ## 5. Cómo retomar este trabajo (cualquier modelo de IA)
 
 1. Leer este archivo `PLAN_DE_ACCION.md`.
-2. Leer `Bitácora Debugging.md` (entradas 13–21) para errores resueltos, reglas y arquitectura actual.
+2. Leer `Bitácora Debugging.md` (entradas 13–23) para errores resueltos, reglas y arquitectura actual.
 3. Revisar `docs/analisis del mercado y competencia.html` (TAM/SAM/SOM, benchmark vs. DENIMHEAD y roadmap competitivo).
 4. Revisar `docs/PUBLICACION_PRODUCCION.md`, `docs/CHECKLIST_PLAY_STORE_SA.md`, `docs/POLITICA_PRIVACIDAD.md` y `docs/DATA_SAFETY.md`.
 5. Revisar `supabase/migrations/001_initial.sql` (esquema + RLS) e `index.html` (versión autónoma directa en raíz).

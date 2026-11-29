@@ -282,3 +282,40 @@
 
 **Validación:** `npm run type-check` (`tsc --noEmit`) y validación sintáctica `vm.Script` de `index.html` exitosas.
 **Estado:** cerrado.
+
+### 23 — 2026-11-28 — Registro de Jacket Ronaldgr SCM (Canvas 10oz), fotos sin EXIF/GPS, 2 posturas y modificación DIY (Encerado)
+
+**Síntoma / Solicitud del usuario:**
+- Detener temporalmente la búsqueda de los registros de los pantalones de `prototipo1` (el usuario los ingresará posteriormente).
+- Registrar una nueva chaqueta bespoke:
+  - Marca: **`Ronaldgr`**, Modelo: **`SCM`**.
+  - Tipo: `jacket`, subtipo: `canvas`, gramaje: **10oz**.
+  - Fecha de iniciación: **`2026-11-17`**.
+  - Fotos reales asociadas: `docs/JACKETFRENTE.jpeg` y `docs/JACKETATRAS.jpeg`.
+  - 2 posturas registradas: una el lunes de la semana pasada (`2026-11-23`) y otra ayer (`2026-11-27`).
+  - 1 modificación artesanal DIY hecha en casa: un encerado con observación detallada *"mix de 50%/50% cera de abejas y parafina"*.
+  - Garantizar que las fotos se sirvan limpias sin metadatos EXIF/GPS, que ambas plataformas (Next.js y `index.html` standalone) reflejen la prenda con miniaturas y galerías, y que no se rompa nada de lo existente.
+
+**Causa raíz / Contexto:**
+- Se requería incorporar una prenda de tipo `jacket` con tela `canvas` y el primer caso real de una `modificacion` artesanal en la base de datos de demostración y en el almacenamiento local persistente de `prototipo2`.
+
+**Fix aplicado:**
+1. **Verificación de metadatos de imágenes:**
+   - Inspeccionada la estructura binaria de las imágenes JPEG (`docs/JACKETFRENTE.jpeg` y `docs/JACKETATRAS.jpeg`); se verificó la ausencia total de segmentos APP1 (EXIF / GPS).
+   - Copiadas a `public/images/garments/jacket-frente.jpeg` y `public/images/garments/jacket-atras.jpeg` para Next.js, manteniendo rutas relativas `docs/JACKET*.jpeg` para `index.html`.
+2. **Modelo de datos en Next.js (`src/lib/supabase/dev-client.ts`):**
+   - Agregada prenda `dev-garment-jacket-ronaldgr` a `DEMO_GARMENTS` con marca `Ronaldgr`, modelo `SCM`, subtipo `canvas`, gramaje `10oz`, fecha de inicio `2026-11-17` y foto de portada.
+   - Agregadas 2 posturas a `DEMO_WEAR_EVENTS`: `2026-11-23` (8h, oficina y caminata) y `2026-11-27` (7h, caminata y moto con ventilador).
+   - Agregado evento de modificación a `DEMO_CARE_EVENTS`: método `modificacion`, tipo de intervención `Teñido / Overdye / Encerado artesanal`, taller `Hecho en casa (DIY)`, costo `0`, observaciones `Encerado artesanal DIY hecho en casa con mix de 50%/50% cera de abejas y parafina` y fotos frente/espalda vinculadas a la galería de evolución.
+   - Enriquecido `ensureSeeded()` para fusionar de forma no destructiva la chaqueta y sus eventos si el usuario ya tenía un `localStorage` preexistente.
+3. **Sincronización en `index.html` standalone:**
+   - Agregada la chaqueta a `DEMO_GARMENTS`, sus 2 posturas a `DEMO_WEARS` y su modificación a `DEMO_CARES`.
+   - Actualizado `initData()` para garantizar la inserción automática de la prenda si el almacenamiento ya estaba inicializado.
+   - Incorporada miniatura de foto de portada (`foto_portada_url`) en las tarjetas de prendas en `viewGarments()` y en `src/components/garments/garment-list.tsx`.
+4. **Limpieza:** Eliminado script temporal de inspección `scratch_read_ldb.js`.
+
+**Validación:**
+- `npm run type-check` (`tsc --noEmit`): 0 errores de tipado.
+- Validación de sintaxis JS en `index.html` con Node.js `vm.Script`: 132,057 caracteres válidos.
+- Simulación en memoria de `index.html` con `vm.runInContext`: carga correcta de las 3 prendas, 2 posturas y 1 modificación DIY con fotos.
+**Estado:** cerrado.
